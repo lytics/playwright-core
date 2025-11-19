@@ -1,0 +1,56 @@
+{
+  "name": "@lytics/playwright-annotations",
+  "version": "0.1.0",
+  "description": "Annotation framework for Playwright tests with validation and ESLint plugin",
+  "private": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    },
+    "./eslint": {
+      "types": "./dist/eslint-plugin/index.d.ts",
+      "import": "./dist/eslint-plugin/index.js",
+      "require": "./dist/eslint-plugin/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint ./src",
+    "format": "biome format --write ./src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "playwright",
+    "testing",
+    "annotations",
+    "eslint",
+    "test-metadata"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lytics/playwright-core.git",
+    "directory": "packages/annotations"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "peerDependencies": {
+    "@playwright/test": "^1.40.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.40.0",
+    "typescript": "^5.3.3"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "extends": "@tsconfig/node-lts/tsconfig.json",
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "moduleResolution": "Node16",
+    "module": "NodeNext",
+    "declaration": true,
+    "composite": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "lib": ["ES2022", "DOM"],
+    "baseUrl": ".",
+    "paths": {
+      "@lytics/playwright-annotations": ["packages/annotations/src"],
+      "@lytics/playwright-annotations/*": ["packages/annotations/src/*"],
+      "@lytics/playwright-reporter": ["packages/reporter/src"],
+      "@lytics/playwright-reporter/*": ["packages/reporter/src/*"],
+      "@lytics/playwright-adapters": ["packages/adapters/src"],
+      "@lytics/playwright-adapters/*": ["packages/adapters/src/*"],
+      "@lytics/playwright-adapters-internal": ["packages/adapters-internal/src"],
+      "@lytics/playwright-adapters-internal/*": ["packages/adapters-internal/src/*"],
+      "@lytics/playwright-journey": ["packages/journey/src"],
+      "@lytics/playwright-journey/*": ["packages/journey/src/*"]
+    }
+  },
+  "exclude": ["node_modules"],
+  "files": []
+}

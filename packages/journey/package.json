@@ -1,0 +1,52 @@
+{
+  "name": "@lytics/playwright-journey",
+  "version": "0.1.0",
+  "description": "Journey-driven test generation and management (Lytics-specific workflow)",
+  "private": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rm -rf dist",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome lint ./src",
+    "format": "biome format --write ./src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "playwright",
+    "journey",
+    "test-generation",
+    "lytics",
+    "internal"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lytics/playwright-core.git",
+    "directory": "packages/journey"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
+  "dependencies": {
+    "@lytics/playwright-annotations": "workspace:*",
+    "@google-cloud/firestore": "^7.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3"
+  }
+}
