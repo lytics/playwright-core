@@ -1,9 +1,6 @@
-import { describe, it, expect } from 'vitest';
-import {
-  validateContentstackAnnotations,
-  createValidator,
-} from './validators';
+import { describe, expect, it } from 'vitest';
 import type { ContentstackAnnotations, TestAnnotations } from './types';
+import { createValidator, validateContentstackAnnotations } from './validators';
 
 describe('@lytics/playwright-annotations', () => {
   describe('Generic Validator Factory', () => {
@@ -104,12 +101,9 @@ describe('@lytics/playwright-annotations', () => {
       const result = validateContentstackAnnotations(annotations);
 
       expect(result.valid).toBe(false);
-      expect(result.errors).toContain(
-        expect.stringContaining('testCaseId')
-      );
-      expect(result.errors).toContain(
-        expect.stringContaining('must start with journeyId')
-      );
+      expect(result.errors.length).toBeGreaterThan(0);
+      expect(result.errors[0]).toContain('testCaseId');
+      expect(result.errors[0]).toContain('must start with journeyId');
     });
 
     it('should fail when testCaseId is identical to journeyId', () => {
@@ -122,9 +116,8 @@ describe('@lytics/playwright-annotations', () => {
       const result = validateContentstackAnnotations(annotations);
 
       expect(result.valid).toBe(false);
-      expect(result.errors).toContain(
-        expect.stringContaining('identical to journeyId')
-      );
+      expect(result.errors.length).toBeGreaterThan(0);
+      expect(result.errors[0]).toContain('identical to journeyId');
     });
 
     it('should warn when journeyId does not start with testSuiteName', () => {
@@ -137,9 +130,8 @@ describe('@lytics/playwright-annotations', () => {
       const result = validateContentstackAnnotations(annotations);
 
       expect(result.valid).toBe(true); // Valid, but with warning
-      expect(result.warnings).toContain(
-        expect.stringContaining("doesn't start with testSuiteName")
-      );
+      expect(result.warnings.length).toBeGreaterThan(0);
+      expect(result.warnings[0]).toContain("doesn't start with testSuiteName");
     });
 
     it('should fail when required fields are missing', () => {
@@ -152,9 +144,10 @@ describe('@lytics/playwright-annotations', () => {
       const result = validateContentstackAnnotations(annotations);
 
       expect(result.valid).toBe(false);
-      expect(result.errors).toContain(
-        expect.stringContaining('testSuiteName')
-      );
+      expect(result.errors.length).toBeGreaterThan(0);
+      // Should have error about testSuiteName being empty
+      const hasTestSuiteNameError = result.errors.some((e) => e.includes('testSuiteName'));
+      expect(hasTestSuiteNameError).toBe(true);
     });
 
     it('should handle all missing fields', () => {
