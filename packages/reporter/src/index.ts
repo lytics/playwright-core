@@ -1,26 +1,31 @@
-export interface CoreConfig {
-  apiKey: string;
-  debug: boolean;
-}
+/**
+ * @lytics/playwright-reporter
+ *
+ * Adapter-based Playwright reporter with pluggable storage backends.
+ *
+ * ## Usage
+ *
+ * ```typescript
+ * import { CoreReporter } from '@lytics/playwright-reporter';
+ * import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+ *
+ * export default new CoreReporter({
+ *   adapters: [
+ *     new FilesystemAdapter({ outputDir: './test-results' })
+ *   ]
+ * });
+ * ```
+ *
+ * @packageDocumentation
+ */
 
-export class CoreService {
-  private config: CoreConfig;
-
-  constructor(config: CoreConfig) {
-    this.config = config;
-  }
-
-  initialize(): void {
-    if (this.config.debug) {
-      console.log('CoreService initialized with config:', this.config);
-    }
-  }
-
-  getApiKey(): string {
-    return this.config.apiKey;
-  }
-}
-
-export function createCoreService(config: CoreConfig): CoreService {
-  return new CoreService(config);
-}
+export type { CoreReporterConfig } from './CoreReporter';
+export { CoreReporter } from './CoreReporter';
+export type { ResultAdapter } from './ResultAdapter';
+export type {
+  CoreTestResult,
+  CoreTestRun,
+  TestAnnotations,
+  TestError,
+} from './types';
+export { parseError } from './utils/errorParser';
