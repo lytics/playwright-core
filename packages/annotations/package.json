@@ -40,7 +40,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/lytics/playwright-core.git",
+    "url": "git+https://github.com/lytics/playwright-core.git",
     "directory": "packages/annotations"
   },
   "publishConfig": {
