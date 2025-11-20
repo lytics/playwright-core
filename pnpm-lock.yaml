@@ -93,7 +93,7 @@ importers:
   packages/reporter:
     dependencies:
       '@lytics/playwright-annotations':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../annotations
     devDependencies:
       '@playwright/test':
