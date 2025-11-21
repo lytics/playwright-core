@@ -39,6 +39,17 @@ jobs:
       - name: Update npm
         run: npm install -g npm@latest
 
+      # Explicitly configure npm/pnpm to use npm registry (not GitHub Packages)
+      - name: Configure npm registry
+        run: |
+          # Create .npmrc to ensure npm registry is used (not GitHub Packages)
+          # Explicitly set @lytics scope to use npm registry (overrides any GitHub Packages routing)
+          echo "@lytics:registry=https://registry.npmjs.org/" > .npmrc
+          echo "registry=https://registry.npmjs.org/" >> .npmrc
+          # Ensure pnpm also uses npm registry
+          pnpm config set registry https://registry.npmjs.org/
+          pnpm config set @lytics:registry https://registry.npmjs.org/
+
       - name: Install Dependencies
         run: pnpm install --frozen-lockfile
 
