@@ -39,8 +39,7 @@
     "directory": "packages/journey"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "dependencies": {
     "@lytics/playwright-annotations": "workspace:*",
