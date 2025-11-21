@@ -1,26 +1,29 @@
-export interface CoreConfig {
-  apiKey: string;
-  debug: boolean;
-}
+/**
+ * @lytics/playwright-adapters-internal
+ *
+ * Contentstack-specific storage adapters for Playwright reporter.
+ *
+ * ## Adapters
+ *
+ * - **FirestoreAdapter** - Write test results to Google Cloud Firestore
+ *
+ * @example
+ * ```typescript
+ * import { CoreReporter } from '@lytics/playwright-reporter';
+ * import { FirestoreAdapter } from '@lytics/playwright-adapters-internal/firestore';
+ *
+ * const reporter = new CoreReporter({
+ *   adapters: [
+ *     new FirestoreAdapter({
+ *       projectId: 'my-gcp-project',
+ *       credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+ *     })
+ *   ]
+ * });
+ * ```
+ *
+ * @packageDocumentation
+ */
 
-export class CoreService {
-  private config: CoreConfig;
-
-  constructor(config: CoreConfig) {
-    this.config = config;
-  }
-
-  initialize(): void {
-    if (this.config.debug) {
-      console.log('CoreService initialized with config:', this.config);
-    }
-  }
-
-  getApiKey(): string {
-    return this.config.apiKey;
-  }
-}
-
-export function createCoreService(config: CoreConfig): CoreService {
-  return new CoreService(config);
-}
+export type { FirestoreAdapterConfig } from './firestore';
+export { FirestoreAdapter } from './firestore';
