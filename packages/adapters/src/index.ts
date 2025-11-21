@@ -1,26 +1,32 @@
-export interface CoreConfig {
-  apiKey: string;
-  debug: boolean;
-}
+/**
+ * @lytics/playwright-adapters
+ *
+ * Generic storage adapters for Playwright reporter.
+ *
+ * ## Adapters
+ *
+ * - **FilesystemAdapter** - Write test results to JSON files
+ * - **SlackAdapter** - Send test summaries to Slack channels
+ *
+ * @example
+ * ```typescript
+ * import { CoreReporter } from '@lytics/playwright-reporter';
+ * import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+ * import { SlackAdapter } from '@lytics/playwright-adapters/slack';
+ *
+ * const reporter = new CoreReporter({
+ *   adapters: [
+ *     new FilesystemAdapter({ outputDir: './test-results' }),
+ *     new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL })
+ *   ]
+ * });
+ * ```
+ *
+ * @packageDocumentation
+ */
 
-export class CoreService {
-  private config: CoreConfig;
-
-  constructor(config: CoreConfig) {
-    this.config = config;
-  }
-
-  initialize(): void {
-    if (this.config.debug) {
-      console.log('CoreService initialized with config:', this.config);
-    }
-  }
-
-  getApiKey(): string {
-    return this.config.apiKey;
-  }
-}
-
-export function createCoreService(config: CoreConfig): CoreService {
-  return new CoreService(config);
-}
+export type { FilesystemAdapterConfig } from './filesystem';
+// Re-export adapters
+export { FilesystemAdapter } from './filesystem';
+export type { SlackAdapterConfig } from './slack';
+export { SlackAdapter } from './slack';

@@ -45,17 +45,20 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/lytics/playwright-core.git",
+    "url": "git+https://github.com/lytics/playwright-core.git",
     "directory": "packages/adapters"
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "@lytics/playwright-annotations": "workspace:*",
-    "@lytics/playwright-reporter": "workspace:*"
+    "@lytics/playwright-annotations": "^0.1.0",
+    "@lytics/playwright-reporter": "^0.1.0",
+    "@lytics/playwright-slack": "*",
+    "@lytics/slack-client": "*"
   },
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "typescript": "^5.3.3"
   }
 }
