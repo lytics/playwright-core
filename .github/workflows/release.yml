@@ -11,6 +11,7 @@ permissions:
   contents: write
   pull-requests: write
   id-token: write  # Required for OIDC trusted publishing
+  packages: write  # Required for GitHub Packages publishing
 
 jobs:
   release:
@@ -46,19 +47,18 @@ jobs:
         run: pnpm build
 
       # Configure npm/pnpm for GitHub Packages (for internal packages)
-      # Create .npmrc with GitHub Packages authentication before changesets runs
+      # Only set authentication, not registry - let each package's publishConfig determine registry
       - name: Configure GitHub Packages authentication
         run: |
-          # Create .npmrc in project root with GitHub Packages config
-          # This will be read by pnpm and changesets
+          # Create .npmrc with ONLY authentication (no registry override)
+          # This allows packages with publishConfig.registry to use GitHub Packages
+          # while packages without it default to npm
           cat > .npmrc << EOF
-          @lytics:registry=https://npm.pkg.github.com
           //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
           EOF
-          # Also create in home directory for npm (changesets might create its own, but this ensures auth is available)
+          # Also create in home directory
           mkdir -p ~/.npm
           cat > ~/.npmrc << EOF
-          @lytics:registry=https://npm.pkg.github.com
           //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
           EOF
           # Verify configuration
