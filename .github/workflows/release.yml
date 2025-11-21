@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+  # Allow manual triggering from Actions tab
+  workflow_dispatch:
 
 concurrency: ${{ github.workflow }}-${{ github.ref }}
 
