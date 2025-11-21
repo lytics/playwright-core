@@ -48,7 +48,7 @@ export interface FirestoreAdapterConfig {
  *
  * @example
  * ```typescript
- * import { FirestoreAdapter } from '@lytics/playwright-adapters-internal/firestore';
+ * import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
  *
  * const adapter = new FirestoreAdapter({
  *   projectId: 'my-gcp-project',

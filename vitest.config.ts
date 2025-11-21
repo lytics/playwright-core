@@ -1,5 +1,5 @@
-import { defineConfig } from 'vitest/config';
 import { resolve } from 'path';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   test: {
@@ -17,7 +17,6 @@ export default defineConfig({
       '@lytics/playwright-annotations': resolve(__dirname, 'packages/annotations/src'),
       '@lytics/playwright-reporter': resolve(__dirname, 'packages/reporter/src'),
       '@lytics/playwright-adapters': resolve(__dirname, 'packages/adapters/src'),
-      '@lytics/playwright-adapters-internal': resolve(__dirname, 'packages/adapters-internal/src'),
       '@lytics/playwright-journey': resolve(__dirname, 'packages/journey/src'),
     },
   },

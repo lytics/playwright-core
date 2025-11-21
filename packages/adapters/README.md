@@ -1,6 +1,6 @@
 # @lytics/playwright-adapters
 
-Generic storage adapters for the Playwright reporter framework.
+Storage adapters for the Playwright reporter framework (filesystem, Slack, Firestore).
 
 ## Installation
 
@@ -149,6 +149,118 @@ The adapter automatically reads from environment variables if not provided in co
 - `ARTIFACT_BASE_URL` - Base URL for test artifacts
 
 **Note:** This adapter requires `@lytics/playwright-slack` and `@lytics/slack-client` to be installed as dependencies.
+
+### FirestoreAdapter
+
+Writes test results to Google Cloud Firestore. Supports automatic retry with exponential backoff for transient failures.
+
+**Features:**
+- Writes to three configurable Firestore collections (you define the collection names)
+- Automatic retry with exponential backoff for transient failures
+- GCP authentication via Application Default Credentials (ADC) or Service Account JSON
+- Optional skip conditions (e.g., skip PR runs)
+- Non-blocking error handling (allows other adapters to continue)
+- Schema-agnostic (you configure your own collection names and structure)
+
+**Example:**
+
+```typescript
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
+
+export default {
+  reporter: [
+    ['list'],
+    [
+      new CoreReporter({
+        adapters: [
+          new FirestoreAdapter({
+            projectId: 'my-gcp-project',
+            credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+            // Configure your own collection names to match your Firestore schema
+            collections: {
+              testRuns: 'your_test_runs_collection',
+              testCases: 'your_test_cases_collection',
+              latestTestCases: 'your_latest_test_cases_collection',
+            },
+            skipConditions: {
+              skipPullRequests: true,
+            },
+          }),
+        ],
+      }),
+    ],
+  ],
+};
+```
+
+**Configuration:**
+
+```typescript
+interface FirestoreAdapterConfig {
+  /** GCP project ID (required) */
+  projectId: string;
+  /** Service account credentials (JSON string or object). If not provided, uses Application Default Credentials */
+  credentials?: string | Record<string, unknown>;
+  /** Collection names for different data types (required - configure your own schema) */
+  collections: {
+    /** Collection for test run summaries */
+    testRuns: string;
+    /** Collection for individual test executions */
+    testCases: string;
+    /** Collection for latest test case status */
+    latestTestCases: string;
+  };
+  /** Optional conditions to skip writes */
+  skipConditions?: {
+    /** Skip writes for pull requests (default: false) */
+    skipPullRequests?: boolean;
+  };
+  /** Retry configuration */
+  retry?: {
+    /** Maximum number of retries (default: 3) */
+    maxRetries?: number;
+    /** Initial delay in milliseconds (default: 1000) */
+    initialDelayMs?: number;
+    /** Maximum delay in milliseconds (default: 10000) */
+    maxDelayMs?: number;
+  };
+}
+```
+
+**Authentication:**
+
+The FirestoreAdapter supports two authentication methods:
+
+1. **Application Default Credentials (ADC)** - Recommended: When `credentials` is not provided, the adapter uses Application Default Credentials.
+
+```bash
+# Set the GOOGLE_APPLICATION_CREDENTIALS environment variable
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account-key.json
+
+# Or use gcloud CLI to authenticate
+gcloud auth application-default login
+```
+
+2. **Service Account JSON**: Provide service account credentials directly as a JSON string or object.
+
+```typescript
+// From environment variable (JSON string)
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+});
+```
+
+**Retry Logic:**
+
+The adapter automatically retries failed operations with exponential backoff. Retries are only attempted for transient errors (network issues, rate limits, etc.). Non-retryable errors (authentication, invalid data) fail immediately.
+
+**Environment Variables:**
+
+- `TRIGGER_TYPE`: Used by `skipPullRequests` condition. Set to `'pull_request'` to skip writes.
+
+**Note:** This adapter requires `@google-cloud/firestore` to be installed as a dependency.
 
 ## Creating Custom Adapters
 

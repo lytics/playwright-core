@@ -327,8 +327,7 @@ The reporter uses these environment variables (can be customized via `environmen
 
 See these packages for ready-to-use adapters:
 
-- [`@lytics/playwright-adapters`](../adapters) - Filesystem, Slack
-- [`@lytics/playwright-adapters-internal`](../adapters-internal) - Firestore (Lytics-specific)
+- [`@lytics/playwright-adapters`](../adapters) - Filesystem, Slack, Firestore
 
 ## Troubleshooting
 
@@ -364,6 +363,5 @@ MIT
 ## Related Packages
 
 - [`@lytics/playwright-annotations`](../annotations) - Annotation framework
-- [`@lytics/playwright-adapters`](../adapters) - Generic storage adapters
-- [`@lytics/playwright-adapters-internal`](../adapters-internal) - Internal adapters
+- [`@lytics/playwright-adapters`](../adapters) - Storage adapters (Filesystem, Slack, Firestore)
 
