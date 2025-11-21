@@ -76,6 +76,7 @@ test.describe("My Feature @smoke", () => {
 - [Getting Started Guide](./docs/getting-started.md)
 - [Annotations Guide](./docs/annotations-guide.md)
 - [Adapters Guide](./docs/adapters-guide.md)
+- [Release Process](./docs/RELEASE_PROCESS.md)
 - [Journey Guide](./docs/journey-guide.md) (Internal)
 
 ## 🏗️ Architecture
@@ -149,20 +150,16 @@ pnpm typecheck
 
 ### Publishing
 
-This monorepo uses [Changesets](https://github.com/changesets/changesets) for version management:
+This monorepo uses [Changesets](https://github.com/changesets/changesets) for version management. See [RELEASE_PROCESS.md](./docs/RELEASE_PROCESS.md) for details.
 
-```bash
-# 1. Make your changes
+**Quick overview:**
+1. Make your changes
+2. Create a changeset: `pnpm changeset`
+3. Commit and push
+4. CI creates a release PR
+5. Merge the PR to publish
 
-# 2. Create a changeset
-pnpm changeset
-
-# 3. Commit changes
-git commit -m "feat: add new feature"
-
-# 4. CI will create a release PR
-# 5. Merge the release PR to publish
-```
+Public packages publish to npm, internal packages publish to GitHub Packages automatically.
 
 ## 🤝 Contributing
 

@@ -67,10 +67,10 @@ importers:
         specifier: ^7.0.0
         version: 7.11.6
       '@lytics/playwright-annotations':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../annotations
       '@lytics/playwright-reporter':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../reporter
     devDependencies:
       typescript:

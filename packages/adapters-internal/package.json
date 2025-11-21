@@ -1,7 +1,7 @@
 {
   "name": "@lytics/playwright-adapters-internal",
   "version": "0.1.0",
-  "description": "Lytics-specific storage adapters (Firestore with Lytics schema)",
+  "description": "Contentstack-specific storage adapters (Firestore with Contentstack schema)",
   "private": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -48,8 +48,8 @@
     "access": "restricted"
   },
   "dependencies": {
-    "@lytics/playwright-annotations": "workspace:*",
-    "@lytics/playwright-reporter": "workspace:*",
+    "@lytics/playwright-annotations": "^0.1.0",
+    "@lytics/playwright-reporter": "^0.1.0",
     "@google-cloud/firestore": "^7.0.0"
   },
   "devDependencies": {
