@@ -16,16 +16,13 @@ Open-source, generic infrastructure for any Playwright project:
 |---------|-------------|---------|
 | [`@lytics/playwright-annotations`](./packages/annotations) | Annotation framework with validation & ESLint | ![npm](https://img.shields.io/npm/v/@lytics/playwright-annotations) |
 | [`@lytics/playwright-reporter`](./packages/reporter) | Adapter-based reporter with pluggable storage | ![npm](https://img.shields.io/npm/v/@lytics/playwright-reporter) |
-| [`@lytics/playwright-adapters`](./packages/adapters) | Generic storage adapters (filesystem, Slack) | ![npm](https://img.shields.io/npm/v/@lytics/playwright-adapters) |
+| [`@lytics/playwright-adapters`](./packages/adapters) | Storage adapters (filesystem, Slack, Firestore) | ![npm](https://img.shields.io/npm/v/@lytics/playwright-adapters) |
 
-### Internal Packages (GitHub Packages)
+### Contentstack-Specific Packages
 
-Lytics/Contentstack-specific workflows:
-
-| Package | Description |
-|---------|-------------|
-| [`@lytics/playwright-adapters-internal`](./packages/adapters-internal) | Firestore adapter with Lytics schema |
-| [`@lytics/playwright-journey`](./packages/journey) | Journey-driven test generation |
+| Package | Description | Version |
+|---------|-------------|---------|
+| [`@lytics/playwright-journey`](./packages/journey) | Journey-driven test generation | ![npm](https://img.shields.io/npm/v/@lytics/playwright-journey) |
 
 ## 🚀 Quick Start
 

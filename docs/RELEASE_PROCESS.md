@@ -61,48 +61,6 @@ Packages without `publishConfig` are published to npm:
 }
 ```
 
-### Internal Packages (GitHub Packages)
-
-Packages with `registry` configured are published to GitHub Packages:
-
-```json
-{
-  "name": "@lytics/playwright-adapters-internal",
-  "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
-  }
-}
-```
-
-## Installing Internal Packages
-
-To install packages from GitHub Packages, configure npm authentication:
-
-### Option 1: Using GITHUB_TOKEN (CI/CD)
-
-```bash
-# In your CI/CD environment
-echo "@lytics:registry=https://npm.pkg.github.com" >> .npmrc
-echo "//npm.pkg.github.com/:_authToken=$GITHUB_TOKEN" >> .npmrc
-```
-
-### Option 2: Using Personal Access Token (Local)
-
-Create `.npmrc` in your project:
-
-```
-@lytics:registry=https://npm.pkg.github.com
-//npm.pkg.github.com/:_authToken=YOUR_PERSONAL_ACCESS_TOKEN
-```
-
-**Note:** Add `.npmrc` to `.gitignore` if it contains tokens!
-
-Then install:
-
-```bash
-npm install @lytics/playwright-adapters-internal
-```
 
 ## Versioning Guidelines
 

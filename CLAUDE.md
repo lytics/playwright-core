@@ -119,16 +119,13 @@ journey (depends on: annotations)
    - Provides a pluggable architecture for different storage backends via adapters
    - Collects and processes test results
 
-3. **@lytics/playwright-adapters**: Generic storage adapters for the reporter.
+3. **@lytics/playwright-adapters**: Storage adapters for the reporter.
    - Filesystem adapter for storing results locally
    - Slack adapter for notifications
+   - Firestore adapter for Google Cloud Firestore
    - Implements common interfaces for storage backends
 
-4. **@lytics/playwright-adapters-internal**: Internal adapters specific to Lytics/Contentstack.
-   - Firestore adapter with Lytics schema
-   - Internal implementation details
-
-5. **@lytics/playwright-journey**: Journey-driven test generation.
+4. **@lytics/playwright-journey**: Journey-driven test generation.
    - Higher-level abstractions for journey-based testing
    - Connects tests to user journeys and business requirements
 

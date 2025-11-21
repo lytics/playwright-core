@@ -22,9 +22,8 @@ A TypeScript monorepo providing reusable Playwright testing components built aro
 packages/
 ├── annotations/          # Annotation framework (PUBLIC npm)
 ├── reporter/            # Core reporter (PUBLIC npm)
-├── adapters/            # Generic adapters (PUBLIC npm)
-├── adapters-internal/   # Firestore adapter (INTERNAL GitHub Packages)
-└── journey/             # Journey tools (INTERNAL GitHub Packages)
+├── adapters/            # Storage adapters (PUBLIC npm: filesystem, Slack, Firestore)
+└── journey/             # Journey tools (PUBLIC npm)
 ```
 
 ### Package Details
@@ -33,9 +32,8 @@ packages/
 |---------|-----------|---------|
 | `@lytics/playwright-annotations` | Public npm | Annotation framework with validation |
 | `@lytics/playwright-reporter` | Public npm | Adapter-based reporter |
-| `@lytics/playwright-adapters` | Public npm | Generic adapters (filesystem, Slack) |
-| `@lytics/playwright-adapters-internal` | GitHub Packages | Firestore adapter (Lytics schema) |
-| `@lytics/playwright-journey` | GitHub Packages | Journey-driven test generation |
+| `@lytics/playwright-adapters` | Public npm | Storage adapters (filesystem, Slack, Firestore) |
+| `@lytics/playwright-journey` | Public npm | Journey-driven test generation |
 
 ## Setup Commands
 
@@ -84,7 +82,6 @@ Packages with dependencies must be built in order. Turborepo handles this automa
 - `@lytics/playwright-annotations` - No dependencies (builds first)
 - `@lytics/playwright-reporter` - Depends on annotations
 - `@lytics/playwright-adapters` - Depends on reporter, annotations
-- `@lytics/playwright-adapters-internal` - Depends on reporter, annotations
 - `@lytics/playwright-journey` - Depends on annotations
 
 **Critical:** Always run `pnpm build` before `pnpm typecheck` because TypeScript needs the built `.d.ts` files from dependencies.
@@ -219,9 +216,6 @@ pnpm changeset
 - `@lytics/playwright-annotations`
 - `@lytics/playwright-reporter`
 - `@lytics/playwright-adapters`
-
-**Internal packages** → GitHub Packages:
-- `@lytics/playwright-adapters-internal`
 - `@lytics/playwright-journey`
 
 ## Package Architecture
@@ -247,10 +241,12 @@ Generic storage adapters:
 - `FilesystemAdapter` - Local JSON storage
 - `SlackAdapter` - Slack notifications
 
-### Adapters-Internal Package
+### Adapters Package
 
-Lytics-specific adapters:
-- `FirestoreAdapter` - Firestore with Lytics schema
+Storage adapters:
+- `FilesystemAdapter` - Local JSON storage
+- `SlackAdapter` - Slack notifications
+- `FirestoreAdapter` - Google Cloud Firestore storage
 
 ### Journey Package
 

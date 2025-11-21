@@ -19,8 +19,6 @@
       "@lytics/playwright-reporter/*": ["packages/reporter/src/*"],
       "@lytics/playwright-adapters": ["packages/adapters/src"],
       "@lytics/playwright-adapters/*": ["packages/adapters/src/*"],
-      "@lytics/playwright-adapters-internal": ["packages/adapters-internal/src"],
-      "@lytics/playwright-adapters-internal/*": ["packages/adapters-internal/src/*"],
       "@lytics/playwright-journey": ["packages/journey/src"],
       "@lytics/playwright-journey/*": ["packages/journey/src/*"]
     }

@@ -1,7 +1,7 @@
 {
   "name": "@lytics/playwright-adapters",
   "version": "0.2.0",
-  "description": "Generic storage adapters for Playwright reporter (filesystem, Slack)",
+  "description": "Storage adapters for Playwright reporter (filesystem, Slack, Firestore)",
   "private": false,
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -20,6 +20,11 @@
       "types": "./dist/slack/index.d.ts",
       "import": "./dist/slack/index.js",
       "require": "./dist/slack/index.js"
+    },
+    "./firestore": {
+      "types": "./dist/firestore/index.d.ts",
+      "import": "./dist/firestore/index.js",
+      "require": "./dist/firestore/index.js"
     }
   },
   "files": [
@@ -41,7 +46,8 @@
     "adapter",
     "storage",
     "filesystem",
-    "slack"
+    "slack",
+    "firestore"
   ],
   "repository": {
     "type": "git",
@@ -55,7 +61,8 @@
     "@lytics/playwright-annotations": "^0.1.0",
     "@lytics/playwright-reporter": "^0.1.0",
     "@lytics/playwright-slack": "^0.3.1",
-    "@lytics/slack-client": "^1.1.2"
+    "@lytics/slack-client": "^1.1.2",
+    "@google-cloud/firestore": "^7.0.0"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
