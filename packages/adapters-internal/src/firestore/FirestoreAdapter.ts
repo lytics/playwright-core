@@ -160,9 +160,10 @@ export class FirestoreAdapter implements ResultAdapter {
     try {
       await this.retryOperation(async () => {
         // Write to latest_test_cases collection
-        const latestDoc = this.db!.collection(this.collections.latestTestCases).doc(
-          result.testCaseId
-        );
+        if (!this.db) throw new Error('Database not initialized');
+        const latestDoc = this.db
+          .collection(this.collections.latestTestCases)
+          .doc(result.testCaseId);
 
         await latestDoc.set(
           {
@@ -182,7 +183,8 @@ export class FirestoreAdapter implements ResultAdapter {
         );
 
         // Write to individual_test_runs collection
-        await this.db!.collection(this.collections.testCases).add({
+        if (!this.db) throw new Error('Database not initialized');
+        await this.db.collection(this.collections.testCases).add({
           testCaseId: result.testCaseId,
           journeyId: result.journeyId,
           title: result.title,
@@ -217,7 +219,8 @@ export class FirestoreAdapter implements ResultAdapter {
 
     try {
       await this.retryOperation(async () => {
-        await this.db!.collection(this.collections.testRuns).add({
+        if (!this.db) throw new Error('Database not initialized');
+        await this.db.collection(this.collections.testRuns).add({
           runId: run.runId,
           timestamp: run.timestamp.toISOString(),
           overallStatus: run.overallStatus,
