@@ -9,14 +9,14 @@ export interface FirestoreAdapterConfig {
   projectId: string;
   /** Service account credentials (JSON string or object). If not provided, uses Application Default Credentials */
   credentials?: string | Record<string, unknown>;
-  /** Collection names for different data types */
-  collections?: {
-    /** Collection for test run summaries (default: 'test_runs') */
-    testRuns?: string;
-    /** Collection for individual test executions (default: 'individual_test_runs') */
-    testCases?: string;
-    /** Collection for latest test case status (default: 'latest_test_cases') */
-    latestTestCases?: string;
+  /** Collection names for different data types (required - configure your own schema) */
+  collections: {
+    /** Collection for test run summaries */
+    testRuns: string;
+    /** Collection for individual test executions */
+    testCases: string;
+    /** Collection for latest test case status */
+    latestTestCases: string;
   };
   /** Optional conditions to skip writes */
   skipConditions?: {
@@ -37,10 +37,8 @@ export interface FirestoreAdapterConfig {
 /**
  * Adapter that writes test results to Google Cloud Firestore.
  *
- * Supports writing to multiple collections for different use cases:
- * - `test_runs`: Aggregate test run summaries
- * - `individual_test_runs`: Individual test execution records
- * - `latest_test_cases`: Latest status for each test case (updated on each run)
+ * Supports writing to multiple collections (configure your own collection names).
+ * You must provide collection names that match your Firestore schema.
  *
  * Features:
  * - Automatic retry with exponential backoff for transient failures
@@ -56,9 +54,9 @@ export interface FirestoreAdapterConfig {
  *   projectId: 'my-gcp-project',
  *   credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
  *   collections: {
- *     testRuns: 'test_runs',
- *     testCases: 'individual_test_runs',
- *     latestTestCases: 'latest_test_cases',
+ *     testRuns: 'your_test_runs_collection',
+ *     testCases: 'your_test_cases_collection',
+ *     latestTestCases: 'your_latest_test_cases_collection',
  *   },
  * });
  * ```
@@ -83,10 +81,20 @@ export class FirestoreAdapter implements ResultAdapter {
       throw new Error('FirestoreAdapter: projectId is required');
     }
 
+    if (
+      !config.collections?.testRuns ||
+      !config.collections?.testCases ||
+      !config.collections?.latestTestCases
+    ) {
+      throw new Error(
+        'FirestoreAdapter: collections.testRuns, collections.testCases, and collections.latestTestCases are required'
+      );
+    }
+
     this.collections = {
-      testRuns: config.collections?.testRuns || 'test_runs',
-      testCases: config.collections?.testCases || 'individual_test_runs',
-      latestTestCases: config.collections?.latestTestCases || 'latest_test_cases',
+      testRuns: config.collections.testRuns,
+      testCases: config.collections.testCases,
+      latestTestCases: config.collections.latestTestCases,
     };
 
     this.config = {
