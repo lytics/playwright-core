@@ -1,6 +1,6 @@
 {
   "name": "@lytics/playwright-adapters",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Storage adapters for Playwright reporter (filesystem, Slack, Firestore)",
   "private": false,
   "main": "./dist/index.js",
