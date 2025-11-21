@@ -29,6 +29,9 @@ pnpm-debug.log*
 .env.test.local
 .env.production.local
 
+# npm config (may contain tokens)
+.npmrc
+
 # Cache
 .eslintcache
 .cache
