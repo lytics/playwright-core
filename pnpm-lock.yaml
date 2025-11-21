@@ -42,12 +42,21 @@ importers:
   packages/adapters:
     dependencies:
       '@lytics/playwright-annotations':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../annotations
       '@lytics/playwright-reporter':
-        specifier: workspace:*
+        specifier: ^0.1.0
         version: link:../reporter
+      '@lytics/playwright-slack':
+        specifier: ^0.3.1
+        version: 0.3.1
+      '@lytics/slack-client':
+        specifier: ^1.1.2
+        version: 1.1.2
     devDependencies:
+      '@types/node':
+        specifier: ^22.0.0
+        version: 22.19.1
       typescript:
         specifier: ^5.3.3
         version: 5.9.3
@@ -893,6 +902,24 @@ packages:
 
   /@js-sdsl/ordered-map@4.4.2:
     resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
+    dev: false
+
+  /@lytics/playwright-slack@0.3.1:
+    resolution: {integrity: sha512-NEuEc4zP5EfrvnmdcTcWoMPi3D/O8lRrHd+papjx7ymcHDGtEfT857jivP1z3jj2ZJGRTnpirhkqgg1OQqLrzg==}
+    engines: {node: '>=22'}
+    peerDependencies:
+      '@playwright/test': ^1.40.0
+    peerDependenciesMeta:
+      '@playwright/test':
+        optional: true
+    dependencies:
+      '@lytics/slack-client': 1.1.2
+      pretty-ms: 9.3.0
+    dev: false
+
+  /@lytics/slack-client@1.1.2:
+    resolution: {integrity: sha512-f3mizK4b8/q2dMSs9+d24qXH/MgX5thvcuwjLhEJn1juPrCo/uYe8wlfb67xvNYHVQ8WB9YRlCt+PXg5e8quHw==}
+    engines: {node: '>=22'}
     dev: false
 
   /@manypkg/find-root@1.1.0:
@@ -2503,6 +2530,11 @@ packages:
       lines-and-columns: 1.2.4
     dev: true
 
+  /parse-ms@4.0.0:
+    resolution: {integrity: sha512-TXfryirbmq34y8QBwgqCVLi+8oA3oWx2eAnSn62ITyEhEYaWRlVZ2DvMM9eZbMs/RfxPu/PK/aBLyGj4IrqMHw==}
+    engines: {node: '>=18'}
+    dev: false
+
   /path-exists@4.0.0:
     resolution: {integrity: sha512-ak9Qy5Q7jYb2Wwcey5Fpvg2KoAc/ZIhLSLOSBmRmygPsGwkVVt0fZa0qrtMz+m6tJTAHfZQ8FnmB4MG4LWy7/w==}
     engines: {node: '>=8'}
@@ -2576,6 +2608,13 @@ packages:
     engines: {node: '>=10.13.0'}
     hasBin: true
     dev: true
+
+  /pretty-ms@9.3.0:
+    resolution: {integrity: sha512-gjVS5hOP+M3wMm5nmNOucbIrqudzs9v/57bWRHQWLYklXqoXKrVfYW2W9+glfGsqtPgpiz5WwyEEB+ksXIx3gQ==}
+    engines: {node: '>=18'}
+    dependencies:
+      parse-ms: 4.0.0
+    dev: false
 
   /proto3-json-serializer@2.0.2:
     resolution: {integrity: sha512-SAzp/O4Yh02jGdRc+uIrGoe87dkN/XtwxfZ4ZyafJHymd79ozp5VG5nyZ7ygqPM5+cpLDjjGnYFUkngonyDPOQ==}
