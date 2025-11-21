@@ -45,37 +45,13 @@ jobs:
       - name: Build Packages
         run: pnpm build
 
-      # Configure npm/pnpm for GitHub Packages (for internal packages)
-      # Create .npmrc with GitHub Packages authentication before changesets runs
-      - name: Configure GitHub Packages authentication
-        run: |
-          # Create .npmrc in project root with GitHub Packages config
-          # This will be read by pnpm and changesets
-          cat > .npmrc << EOF
-          @lytics:registry=https://npm.pkg.github.com
-          //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
-          EOF
-          # Also create in home directory for npm (changesets might create its own, but this ensures auth is available)
-          mkdir -p ~/.npm
-          cat > ~/.npmrc << EOF
-          @lytics:registry=https://npm.pkg.github.com
-          //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
-          EOF
-          # Verify configuration
-          echo "Project .npmrc:"
-          cat .npmrc
-          echo "User .npmrc:"
-          cat ~/.npmrc
-
-      - name: Create Release Pull Request or Publish to npm/GitHub Packages
+      - name: Create Release Pull Request or Publish to npm
         id: changesets
         uses: changesets/action@v1
         with:
           # This creates a "Version Packages" PR when changesets are added
           version: pnpm changeset version
-          # This publishes to npm (public packages) or GitHub Packages (internal packages)
-          # Public packages use OIDC trusted publishing (no NPM_TOKEN needed)
-          # Internal packages use GITHUB_TOKEN for GitHub Packages via .npmrc
+          # This publishes to npm using OIDC trusted publishing (no NPM_TOKEN needed)
           publish: pnpm changeset publish
           # Commit message for version bumps
           commit: 'chore: release packages'
@@ -86,4 +62,3 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # No NPM_TOKEN needed - OIDC handles npm authentication!
-          # GITHUB_TOKEN is used via .npmrc for GitHub Packages authentication

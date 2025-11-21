@@ -1,29 +1,30 @@
 # @lytics/playwright-adapters-internal
 
-Contentstack-specific storage adapters for the Playwright reporter framework. This package is published to GitHub Packages and is intended for internal use within Contentstack.
+Contentstack-specific storage adapters for the Playwright reporter framework.
+
+> **Note:** This package is designed for Contentstack's internal use. While it's published publicly, it requires you to configure your own Firestore schema and collection names. The implementation details are generic, but you'll need to adapt it to your own infrastructure.
 
 ## Installation
 
 ```bash
-npm install @lytics/playwright-adapters-internal --registry=https://npm.pkg.github.com
+npm install @lytics/playwright-adapters-internal
 # or
-pnpm add @lytics/playwright-adapters-internal --registry=https://npm.pkg.github.com
+pnpm add @lytics/playwright-adapters-internal
 ```
-
-**Note:** You must authenticate with GitHub Packages to install this package. See [GitHub Packages documentation](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-npm-registry) for authentication setup.
 
 ## Adapters
 
 ### FirestoreAdapter
 
-Writes test results to Google Cloud Firestore using the Contentstack schema. Supports automatic retry with exponential backoff for transient failures.
+Writes test results to Google Cloud Firestore. Supports automatic retry with exponential backoff for transient failures.
 
 **Features:**
-- Writes to three collections: `test_runs`, `individual_test_runs`, and `latest_test_cases`
+- Writes to three configurable Firestore collections (you define the collection names)
 - Automatic retry with exponential backoff for transient failures
 - GCP authentication via Application Default Credentials (ADC) or Service Account JSON
 - Optional skip conditions (e.g., skip PR runs)
 - Non-blocking error handling (allows other adapters to continue)
+- Schema-agnostic (you configure your own collection names and structure)
 
 **Example:**
 
@@ -40,10 +41,11 @@ export default {
           new FirestoreAdapter({
             projectId: 'my-gcp-project',
             credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+            // Configure your own collection names to match your Firestore schema
             collections: {
-              testRuns: 'test_runs',
-              testCases: 'individual_test_runs',
-              latestTestCases: 'latest_test_cases',
+              testRuns: 'your_test_runs_collection',
+              testCases: 'your_test_cases_collection',
+              latestTestCases: 'your_latest_test_cases_collection',
             },
             skipConditions: {
               skipPullRequests: true,
@@ -64,14 +66,14 @@ interface FirestoreAdapterConfig {
   projectId: string;
   /** Service account credentials (JSON string or object). If not provided, uses Application Default Credentials */
   credentials?: string | Record<string, unknown>;
-  /** Collection names for different data types */
-  collections?: {
-    /** Collection for test run summaries (default: 'test_runs') */
-    testRuns?: string;
-    /** Collection for individual test executions (default: 'individual_test_runs') */
-    testCases?: string;
-    /** Collection for latest test case status (default: 'latest_test_cases') */
-    latestTestCases?: string;
+  /** Collection names for different data types (required - configure your own schema) */
+  collections: {
+    /** Collection for test run summaries */
+    testRuns: string;
+    /** Collection for individual test executions */
+    testCases: string;
+    /** Collection for latest test case status */
+    latestTestCases: string;
   };
   /** Optional conditions to skip writes */
   skipConditions?: {
@@ -146,11 +148,11 @@ new FirestoreAdapter({
 
 ## Firestore Schema
 
-The adapter writes to three collections with the following schemas:
+The adapter writes to three collections that you configure. The data structure follows the `CoreTestResult` and `CoreTestRun` types from `@lytics/playwright-reporter`. Example schema:
 
-### `test_runs` Collection
+### Test Runs Collection
 
-Test run summaries with aggregate statistics.
+Test run summaries with aggregate statistics (configure your own collection name).
 
 ```typescript
 {
@@ -171,9 +173,9 @@ Test run summaries with aggregate statistics.
 }
 ```
 
-### `individual_test_runs` Collection
+### Test Cases Collection
 
-Individual test execution records (one document per test execution).
+Individual test execution records (one document per test execution - configure your own collection name).
 
 ```typescript
 {
@@ -191,9 +193,9 @@ Individual test execution records (one document per test execution).
 }
 ```
 
-### `latest_test_cases` Collection
+### Latest Test Cases Collection
 
-Latest status for each test case (updated on each run, merged).
+Latest status for each test case (updated on each run, merged - configure your own collection name).
 
 ```typescript
 {
@@ -212,6 +214,8 @@ Latest status for each test case (updated on each run, merged).
 ```
 
 **Document ID:** Uses `testCaseId` as the document ID for easy lookups.
+
+> **Note:** The exact schema and field names are determined by the `CoreTestResult` and `CoreTestRun` types. You can customize the collection names to match your existing Firestore structure.
 
 ## Retry Logic
 
@@ -251,5 +255,5 @@ The adapter uses non-blocking error handling. If a write operation fails after a
 
 ## License
 
-Internal use only - Contentstack.
+MIT - While this package is designed for Contentstack's internal use, it's published publicly for transparency. You'll need to configure your own Firestore schema and collection names to use it.
 

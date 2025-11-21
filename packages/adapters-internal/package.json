@@ -44,8 +44,7 @@
     "directory": "packages/adapters-internal"
   },
   "publishConfig": {
-    "registry": "https://npm.pkg.github.com",
-    "access": "restricted"
+    "access": "public"
   },
   "dependencies": {
     "@lytics/playwright-annotations": "^0.1.0",

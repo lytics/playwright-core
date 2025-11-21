@@ -26,6 +26,11 @@ vi.mock('@google-cloud/firestore', () => {
 
 describe('FirestoreAdapter', () => {
   const originalEnv = process.env;
+  const testCollections = {
+    testRuns: 'sample_test_runs',
+    testCases: 'sample_test_cases',
+    latestTestCases: 'sample_latest_test_cases',
+  };
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -52,6 +57,7 @@ describe('FirestoreAdapter', () => {
     it('should create adapter with required config', () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       expect(adapter).toBeInstanceOf(FirestoreAdapter);
     });
@@ -59,15 +65,25 @@ describe('FirestoreAdapter', () => {
     it('should throw error if projectId is missing', () => {
       expect(() => {
         // @ts-expect-error - testing invalid config
-        new FirestoreAdapter({});
+        new FirestoreAdapter({
+          collections: {
+            testRuns: 'test_runs',
+            testCases: 'test_cases',
+            latestTestCases: 'latest_test_cases',
+          },
+        });
       }).toThrow('FirestoreAdapter: projectId is required');
     });
 
-    it('should use default collection names', () => {
-      const adapter = new FirestoreAdapter({
-        projectId: 'test-project',
-      });
-      expect(adapter).toBeInstanceOf(FirestoreAdapter);
+    it('should throw error if collections are missing', () => {
+      expect(() => {
+        // @ts-expect-error - testing invalid config
+        new FirestoreAdapter({
+          projectId: 'test-project',
+        });
+      }).toThrow(
+        'collections.testRuns, collections.testCases, and collections.latestTestCases are required'
+      );
     });
 
     it('should accept custom collection names', () => {
@@ -85,6 +101,7 @@ describe('FirestoreAdapter', () => {
     it('should accept credentials as string', () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         credentials: JSON.stringify({ type: 'service_account' }),
       });
       expect(adapter).toBeInstanceOf(FirestoreAdapter);
@@ -93,6 +110,7 @@ describe('FirestoreAdapter', () => {
     it('should accept credentials as object', () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         credentials: { type: 'service_account' },
       });
       expect(adapter).toBeInstanceOf(FirestoreAdapter);
@@ -101,6 +119,7 @@ describe('FirestoreAdapter', () => {
     it('should use default retry configuration', () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       expect(adapter).toBeInstanceOf(FirestoreAdapter);
     });
@@ -108,6 +127,7 @@ describe('FirestoreAdapter', () => {
     it('should accept custom retry configuration', () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         retry: {
           maxRetries: 5,
           initialDelayMs: 500,
@@ -123,6 +143,7 @@ describe('FirestoreAdapter', () => {
       const { Firestore } = await import('@google-cloud/firestore');
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
 
       await adapter.initialize();
@@ -137,6 +158,7 @@ describe('FirestoreAdapter', () => {
       const credentials = { type: 'service_account' };
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         credentials,
       });
 
@@ -153,6 +175,7 @@ describe('FirestoreAdapter', () => {
       const credentials = JSON.stringify({ type: 'service_account' });
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         credentials,
       });
 
@@ -168,6 +191,7 @@ describe('FirestoreAdapter', () => {
       const { Firestore } = await import('@google-cloud/firestore');
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
 
       await adapter.initialize();
@@ -181,6 +205,7 @@ describe('FirestoreAdapter', () => {
       process.env.TRIGGER_TYPE = 'pull_request';
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         skipConditions: {
           skipPullRequests: true,
         },
@@ -200,6 +225,7 @@ describe('FirestoreAdapter', () => {
 
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
 
       await expect(adapter.initialize()).rejects.toThrow('FirestoreAdapter: Failed to initialize');
@@ -210,6 +236,7 @@ describe('FirestoreAdapter', () => {
     it('should write test result to latest_test_cases collection', async () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       await adapter.initialize();
 
@@ -231,7 +258,7 @@ describe('FirestoreAdapter', () => {
 
       await adapter.writeTestResult(testResult);
 
-      expect(mockCollection).toHaveBeenCalledWith('latest_test_cases');
+      expect(mockCollection).toHaveBeenCalledWith(testCollections.latestTestCases);
       expect(mockDoc).toHaveBeenCalledWith('TEST-001');
       expect(mockSet).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -246,6 +273,7 @@ describe('FirestoreAdapter', () => {
     it('should write test result to individual_test_runs collection', async () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       await adapter.initialize();
 
@@ -267,7 +295,7 @@ describe('FirestoreAdapter', () => {
 
       await adapter.writeTestResult(testResult);
 
-      expect(mockCollection).toHaveBeenCalledWith('individual_test_runs');
+      expect(mockCollection).toHaveBeenCalledWith(testCollections.testCases);
       expect(mockAdd).toHaveBeenCalledWith(
         expect.objectContaining({
           testCaseId: 'TEST-001',
@@ -281,6 +309,7 @@ describe('FirestoreAdapter', () => {
       process.env.TRIGGER_TYPE = 'pull_request';
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         skipConditions: {
           skipPullRequests: true,
         },
@@ -313,6 +342,7 @@ describe('FirestoreAdapter', () => {
     it('should handle test result with error', async () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       await adapter.initialize();
 
@@ -361,6 +391,7 @@ describe('FirestoreAdapter', () => {
       mockSet.mockRejectedValueOnce(new Error('Network error'));
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         retry: {
           maxRetries: 0, // Disable retries for this test
         },
@@ -425,6 +456,7 @@ describe('FirestoreAdapter', () => {
     it('should write test run to test_runs collection', async () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       await adapter.initialize();
 
@@ -447,7 +479,7 @@ describe('FirestoreAdapter', () => {
 
       await adapter.writeTestRun(testRun);
 
-      expect(mockCollection).toHaveBeenCalledWith('test_runs');
+      expect(mockCollection).toHaveBeenCalledWith(testCollections.testRuns);
       expect(mockAdd).toHaveBeenCalledWith(
         expect.objectContaining({
           runId: 'run-123',
@@ -463,6 +495,7 @@ describe('FirestoreAdapter', () => {
       process.env.TRIGGER_TYPE = 'pull_request';
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         skipConditions: {
           skipPullRequests: true,
         },
@@ -496,6 +529,7 @@ describe('FirestoreAdapter', () => {
       mockAdd.mockRejectedValueOnce(new Error('Network error'));
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         retry: {
           maxRetries: 0, // Disable retries for this test
         },
@@ -528,6 +562,7 @@ describe('FirestoreAdapter', () => {
     it('should complete without error', async () => {
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
       });
       await adapter.initialize();
 
@@ -548,6 +583,7 @@ describe('FirestoreAdapter', () => {
 
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         retry: {
           maxRetries: 3,
           initialDelayMs: 10, // Short delay for testing
@@ -582,6 +618,7 @@ describe('FirestoreAdapter', () => {
 
       const adapter = new FirestoreAdapter({
         projectId: 'test-project',
+        collections: testCollections,
         retry: {
           maxRetries: 3,
           initialDelayMs: 10,
