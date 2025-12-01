@@ -1,0 +1,20 @@
+:root {
+  --nextra-primary-hue: 263deg;
+  --nextra-primary-saturation: 70%;
+}
+
+/* Add padding to card content */
+[class*="nextra-card"] {
+  padding: 1.25rem !important;
+}
+
+[class*="nextra-card"] p {
+  margin-top: 0.5rem;
+  line-height: 1.6;
+}
+
+/* Add gap between cards */
+[class*="nextra-cards"] {
+  gap: 1rem !important;
+}
+
