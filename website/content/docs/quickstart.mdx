@@ -1,0 +1,170 @@
+---
+title: Quickstart
+---
+
+import { Callout, Steps, Tabs } from 'nextra/components'
+
+# Quickstart
+
+Get up and running with annotation-driven testing in 5 minutes.
+
+<Steps>
+### Install packages
+
+<Tabs items={['npm', 'pnpm', 'yarn']}>
+  <Tabs.Tab>
+```bash
+npm install @lytics/playwright-annotations @lytics/playwright-reporter @lytics/playwright-adapters
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```bash
+pnpm add @lytics/playwright-annotations @lytics/playwright-reporter @lytics/playwright-adapters
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```bash
+yarn add @lytics/playwright-annotations @lytics/playwright-reporter @lytics/playwright-adapters
+```
+  </Tabs.Tab>
+</Tabs>
+
+### Configure the reporter
+
+Update your `playwright.config.ts` to use the CoreReporter:
+
+```typescript
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+export default defineConfig({
+  reporter: [
+    ['list'], // Keep the built-in list reporter for console output
+    [
+      new CoreReporter({
+        adapters: [
+          new FilesystemAdapter({ outputDir: './test-results' })
+        ]
+      })
+    ]
+  ],
+  // ... rest of your config
+});
+```
+
+### Add annotations to your tests
+
+```typescript
+// tests/account-security.spec.ts
+import { test, expect } from '@playwright/test';
+import { pushSuiteAnnotation, pushTestAnnotations } from '@lytics/playwright-annotations';
+
+test.describe('Account Security @smoke', () => {
+  // Set the suite annotation in beforeEach
+  test.beforeEach(async ({}, testInfo) => {
+    pushSuiteAnnotation(testInfo, 'ACCOUNT_SECURITY');
+  });
+
+  test('user can view access tokens', async ({ page }, testInfo) => {
+    // Set test-specific annotations
+    pushTestAnnotations(testInfo, {
+      journeyId: 'ACCOUNT_SECURITY_VIEW-TOKENS',
+      testCaseId: 'ACCOUNT_SECURITY_VIEW-TOKENS_VALID',
+    });
+
+    // Your test implementation
+    await page.goto('/settings/tokens');
+    await expect(page.getByRole('heading', { name: 'Access Tokens' })).toBeVisible();
+  });
+
+  test('shows empty state when no tokens exist', async ({ page }, testInfo) => {
+    pushTestAnnotations(testInfo, {
+      journeyId: 'ACCOUNT_SECURITY_VIEW-TOKENS',
+      testCaseId: 'ACCOUNT_SECURITY_VIEW-TOKENS_EMPTY',
+    });
+
+    await page.goto('/settings/tokens');
+    await expect(page.getByText('No tokens found')).toBeVisible();
+  });
+});
+```
+
+### Run your tests
+
+```bash
+npx playwright test
+```
+
+### Check the results
+
+After running tests, you'll find JSON files in `./test-results/`:
+
+```
+test-results/
+├── test-results/
+│   ├── ACCOUNT_SECURITY_VIEW-TOKENS_VALID-2024-01-01T00-00-00.000Z.json
+│   └── ACCOUNT_SECURITY_VIEW-TOKENS_EMPTY-2024-01-01T00-00-01.000Z.json
+└── test-runs/
+    ├── test-run-local-2024-01-01T00-00-00.000Z.json
+    └── latest.json
+```
+</Steps>
+
+## What's Next?
+
+<Callout type="info">
+  **Tests without annotations will be skipped** with a warning. Make sure all tests have `journeyId` and `testCaseId` annotations.
+</Callout>
+
+### Add more adapters
+
+Send results to multiple destinations:
+
+```typescript
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+import { SlackAdapter } from '@lytics/playwright-adapters/slack';
+
+export default defineConfig({
+  reporter: [
+    ['list'],
+    [
+      new CoreReporter({
+        adapters: [
+          new FilesystemAdapter({ outputDir: './test-results' }),
+          new SlackAdapter({
+            webhookUrl: process.env.SLACK_WEBHOOK_URL,
+            environment: 'Production',
+          })
+        ]
+      })
+    ]
+  ],
+});
+```
+
+### Add environment metadata
+
+Enrich test runs with CI/CD information:
+
+```typescript
+new CoreReporter({
+  adapters: [/* ... */],
+  environmentEnricher: () => ({
+    branch: process.env.GITHUB_REF,
+    commit: process.env.GITHUB_SHA,
+    author: process.env.GITHUB_ACTOR,
+    buildNumber: process.env.GITHUB_RUN_NUMBER,
+  })
+})
+```
+
+## Learn More
+
+- [Core Concepts](/docs/concepts) — Understand the annotation hierarchy
+- [Annotations](/docs/annotations) — Full annotation API reference
+- [Reporter](/docs/reporter) — Reporter configuration and types
+- [Adapters](/docs/adapters) — Available storage adapters
+

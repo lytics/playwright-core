@@ -1,0 +1,173 @@
+---
+title: playwright-core
+---
+
+import { Callout, Steps, Tabs, Cards } from 'nextra/components'
+
+# playwright-core
+
+Annotation-driven Playwright testing infrastructure for better observability and traceability.
+
+[Get Started](/docs) · [View on GitHub](https://github.com/lytics/playwright-core)
+
+<Callout type="default">
+  **Now Available** — `@lytics/playwright-annotations@0.1.0`, `@lytics/playwright-reporter@0.1.0`, `@lytics/playwright-adapters@1.0.0` [View releases →](https://github.com/lytics/playwright-core/releases)
+</Callout>
+
+<Callout type="info">
+  **Open Source** — Generic testing infrastructure that any team can use. Built by Contentstack for Playwright testing at scale.
+</Callout>
+
+## Why Annotation-Driven Testing?
+
+Every test is annotated with metadata linking it to **user journeys** and **business requirements**:
+
+```
+ACCOUNT_SECURITY (Test Suite)
+  ├── ACCOUNT_SECURITY_VIEW-TOKENS (Journey)
+  │   ├── ACCOUNT_SECURITY_VIEW-TOKENS_VALID (Test Case)
+  │   └── ACCOUNT_SECURITY_VIEW-TOKENS_EMPTY (Test Case)
+  └── ACCOUNT_SECURITY_CREATE-TOKEN (Journey)
+      └── ACCOUNT_SECURITY_CREATE-TOKEN_VALID (Test Case)
+```
+
+**Benefits:**
+
+| Benefit | Description |
+|---------|-------------|
+| **Traceability** | Link tests → journeys → requirements |
+| **Observability** | Centralized dashboards showing test health |
+| **Coverage Tracking** | Identify gaps in test coverage |
+| **Trend Analysis** | Track test stability per journey, per suite |
+
+## Quick Example
+
+```typescript
+import { test } from "@playwright/test";
+import { pushSuiteAnnotation, pushTestAnnotations } from "@lytics/playwright-annotations";
+import { CoreReporter } from "@lytics/playwright-reporter";
+import { FilesystemAdapter } from "@lytics/playwright-adapters/filesystem";
+
+// Configure reporter in playwright.config.ts
+export default {
+  reporter: [
+    ['list'],
+    [new CoreReporter({
+      adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
+    })]
+  ]
+};
+
+// Write annotated tests
+test.describe("Account Security @smoke", () => {
+  test.beforeEach(async ({}, testInfo) => {
+    pushSuiteAnnotation(testInfo, "ACCOUNT_SECURITY");
+  });
+
+  test("user can view access tokens", async ({}, testInfo) => {
+    pushTestAnnotations(testInfo, {
+      journeyId: "ACCOUNT_SECURITY_VIEW-TOKENS",
+      testCaseId: "ACCOUNT_SECURITY_VIEW-TOKENS_VALID",
+    });
+
+    // Your test implementation...
+  });
+});
+```
+
+## Packages
+
+<Cards>
+  <Cards.Card title="@lytics/playwright-annotations" href="/docs/annotations">
+    Annotation framework with type-safe helpers and validation
+  </Cards.Card>
+  <Cards.Card title="@lytics/playwright-reporter" href="/docs/reporter">
+    Adapter-based reporter with pluggable storage backends
+  </Cards.Card>
+  <Cards.Card title="@lytics/playwright-adapters" href="/docs/adapters">
+    Storage adapters: Filesystem, Slack, Firestore
+  </Cards.Card>
+</Cards>
+
+## Installation
+
+<Steps>
+### Install packages
+
+```bash
+npm install @lytics/playwright-annotations @lytics/playwright-reporter @lytics/playwright-adapters
+```
+
+### Configure reporter
+
+```typescript
+// playwright.config.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+export default {
+  reporter: [
+    ['list'],
+    [new CoreReporter({
+      adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
+    })]
+  ]
+};
+```
+
+### Add annotations to tests
+
+```typescript
+import { pushSuiteAnnotation, pushTestAnnotations } from '@lytics/playwright-annotations';
+
+test.describe('My Feature', () => {
+  test.beforeEach(async ({}, testInfo) => {
+    pushSuiteAnnotation(testInfo, 'MY_FEATURE');
+  });
+
+  test('validates user action', async ({}, testInfo) => {
+    pushTestAnnotations(testInfo, {
+      journeyId: 'MY_FEATURE_ACTION',
+      testCaseId: 'MY_FEATURE_ACTION_VALID',
+    });
+    // Test implementation...
+  });
+});
+```
+
+### Run tests
+
+```bash
+npx playwright test
+```
+</Steps>
+
+## Architecture
+
+```
+annotations (base - no dependencies)
+    ↓
+reporter (depends on: annotations)
+    ↓
+adapters (depends on: reporter, annotations)
+```
+
+The packages are designed to be modular:
+- Use **annotations** standalone for type-safe test metadata
+- Add **reporter** to collect and process results
+- Choose **adapters** for your storage needs (local, Slack, Firestore)
+
+## Features
+
+- **Type-Safe Annotations** — Full TypeScript support with extensible schemas
+- **Flexible Validation** — Built-in rules or create your own
+- **Multiple Adapters** — Write results to filesystem, Slack, Firestore, or custom backends
+- **Retry Handling** — Intelligent deduplication and flaky test detection
+- **Environment Enrichment** — Add CI/CD metadata to test runs
+
+---
+
+[Read the documentation →](/docs)
+
+MIT License • Built by [Contentstack](https://github.com/contentstack)
+

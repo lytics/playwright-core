@@ -1,0 +1,236 @@
+---
+title: Adapters Overview
+---
+
+import { Callout, Tabs, Cards } from 'nextra/components'
+
+# @lytics/playwright-adapters
+
+Storage adapters for the Playwright reporter framework.
+
+## Installation
+
+<Tabs items={['npm', 'pnpm', 'yarn']}>
+  <Tabs.Tab>
+```bash
+npm install @lytics/playwright-adapters
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```bash
+pnpm add @lytics/playwright-adapters
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```bash
+yarn add @lytics/playwright-adapters
+```
+  </Tabs.Tab>
+</Tabs>
+
+## Available Adapters
+
+<Cards>
+  <Cards.Card title="FilesystemAdapter" href="/docs/adapters/filesystem">
+    Write test results to JSON files on the local filesystem. Great for local development and CI artifacts.
+  </Cards.Card>
+  <Cards.Card title="SlackAdapter" href="/docs/adapters/slack">
+    Send test summaries to Slack channels. Includes pass/fail stats, failed test details, and flaky test tracking.
+  </Cards.Card>
+  <Cards.Card title="FirestoreAdapter" href="/docs/adapters/firestore">
+    Write test results to Google Cloud Firestore. Supports automatic retry with exponential backoff.
+  </Cards.Card>
+</Cards>
+
+## Quick Start
+
+### Single Adapter
+
+```typescript
+// playwright.config.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+export default {
+  reporter: [
+    ['list'],
+    [
+      new CoreReporter({
+        adapters: [
+          new FilesystemAdapter({ outputDir: './test-results' })
+        ]
+      })
+    ]
+  ],
+};
+```
+
+### Multiple Adapters
+
+All adapters run in parallel:
+
+```typescript
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+import { SlackAdapter } from '@lytics/playwright-adapters/slack';
+import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
+
+export default {
+  reporter: [
+    ['list'],
+    [
+      new CoreReporter({
+        adapters: [
+          // Always write to filesystem for debugging
+          new FilesystemAdapter({ outputDir: './test-results' }),
+          
+          // Send Slack notifications in production
+          new SlackAdapter({
+            webhookUrl: process.env.SLACK_WEBHOOK_URL,
+            environment: 'Production',
+            productionOnly: true,
+          }),
+          
+          // Store in Firestore for dashboards
+          new FirestoreAdapter({
+            projectId: 'my-gcp-project',
+            collections: {
+              testRuns: 'e2e_test_runs',
+              testCases: 'e2e_test_cases',
+              latestTestCases: 'e2e_latest_test_cases',
+            },
+          }),
+        ]
+      })
+    ]
+  ],
+};
+```
+
+## Import Paths
+
+Each adapter has its own import path:
+
+```typescript
+// Filesystem adapter
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+// Slack adapter
+import { SlackAdapter } from '@lytics/playwright-adapters/slack';
+
+// Firestore adapter
+import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
+```
+
+## Creating Custom Adapters
+
+Implement the `ResultAdapter` interface from `@lytics/playwright-reporter`:
+
+```typescript
+import type { ResultAdapter, CoreTestResult, CoreTestRun } from '@lytics/playwright-reporter';
+
+export class MyCustomAdapter implements ResultAdapter {
+  async initialize(): Promise<void> {
+    // Setup: connect to database, create directories, etc.
+  }
+
+  async writeTestResult(result: CoreTestResult): Promise<void> {
+    // Write individual test result
+  }
+
+  async writeTestRun(run: CoreTestRun): Promise<void> {
+    // Write test run summary
+  }
+
+  async close(): Promise<void> {
+    // Cleanup: close connections, flush buffers, etc.
+  }
+}
+```
+
+<Callout type="info">
+  **Best Practice:** Handle errors gracefully in adapters. A failing adapter shouldn't crash the test run or prevent other adapters from working.
+</Callout>
+
+### Example: Console Adapter
+
+A simple adapter that logs to console:
+
+```typescript
+import type { ResultAdapter, CoreTestResult, CoreTestRun } from '@lytics/playwright-reporter';
+
+export class ConsoleAdapter implements ResultAdapter {
+  async initialize(): Promise<void> {
+    console.log('📋 Test run starting...');
+  }
+
+  async writeTestResult(result: CoreTestResult): Promise<void> {
+    const icon = result.status === 'passed' ? '✅' : '❌';
+    console.log(`${icon} ${result.testCaseId}: ${result.status} (${result.durationMs}ms)`);
+  }
+
+  async writeTestRun(run: CoreTestRun): Promise<void> {
+    console.log('\n📊 Test Run Summary');
+    console.log(`   Total: ${run.totalTests}`);
+    console.log(`   Passed: ${run.passed}`);
+    console.log(`   Failed: ${run.failed}`);
+    console.log(`   Pass Rate: ${(run.passRate * 100).toFixed(1)}%`);
+    console.log(`   Duration: ${run.durationMs}ms`);
+    if (run.flakyTests > 0) {
+      console.log(`   Flaky: ${run.flakyTests}`);
+    }
+  }
+
+  async close(): Promise<void> {
+    console.log('📋 Test run complete.');
+  }
+}
+```
+
+## Adapter Lifecycle
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│ 1. initialize()                                             │
+│    Called once before any tests run                         │
+│    Use for: connections, directory creation, validation     │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│ 2. writeTestResult(result) - called N times                 │
+│    Called after each test completes                         │
+│    Use for: writing individual test results                 │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│ 3. writeTestRun(run)                                        │
+│    Called once after all tests complete                     │
+│    Use for: writing summary, sending notifications          │
+└─────────────────────────────────────────────────────────────┘
+                            ↓
+┌─────────────────────────────────────────────────────────────┐
+│ 4. close()                                                  │
+│    Called after writeTestRun                                │
+│    Use for: cleanup, closing connections, flushing buffers  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+## Error Handling
+
+Adapters should handle errors gracefully:
+
+```typescript
+async writeTestResult(result: CoreTestResult): Promise<void> {
+  try {
+    await this.doWrite(result);
+  } catch (error) {
+    // Log but don't throw - allow other adapters to continue
+    console.error(`[MyAdapter] Failed to write result: ${error}`);
+  }
+}
+```
+
+<Callout type="warning">
+  If an adapter throws during `initialize()`, the reporter will log the error but continue with other adapters.
+</Callout>
+

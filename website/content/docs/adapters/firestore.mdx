@@ -1,0 +1,441 @@
+---
+title: Firestore Adapter
+---
+
+import { Callout } from 'nextra/components'
+
+# FirestoreAdapter
+
+Writes test results to Google Cloud Firestore.
+
+## Installation
+
+```typescript
+import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
+```
+
+<Callout type="info">
+  This adapter requires `@google-cloud/firestore` as a peer dependency. It's included when you install `@lytics/playwright-adapters`.
+</Callout>
+
+## Overview
+
+The FirestoreAdapter stores test results in Firestore, enabling:
+
+- **Dashboards** — Query results for visualization
+- **Trend Analysis** — Track test stability over time
+- **Coverage Reports** — Aggregate data across test runs
+- **Real-time Updates** — Firestore's real-time capabilities
+
+## Configuration
+
+```typescript
+interface FirestoreAdapterConfig {
+  /** GCP project ID (required) */
+  projectId: string;
+  
+  /** Service account credentials (JSON string or object) */
+  credentials?: string | Record<string, unknown>;
+  
+  /** Collection names (required - configure your own schema) */
+  collections: {
+    /** Collection for test run summaries */
+    testRuns: string;
+    /** Collection for individual test executions */
+    testCases: string;
+    /** Collection for latest test case status */
+    latestTestCases: string;
+  };
+  
+  /** Optional conditions to skip writes */
+  skipConditions?: {
+    /** Skip writes for pull requests (default: false) */
+    skipPullRequests?: boolean;
+  };
+  
+  /** Retry configuration */
+  retry?: {
+    /** Maximum number of retries (default: 3) */
+    maxRetries?: number;
+    /** Initial delay in milliseconds (default: 1000) */
+    initialDelayMs?: number;
+    /** Maximum delay in milliseconds (default: 10000) */
+    maxDelayMs?: number;
+  };
+}
+```
+
+## Usage
+
+### Basic Usage
+
+```typescript
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
+
+export default {
+  reporter: [
+    ['list'],
+    [
+      new CoreReporter({
+        adapters: [
+          new FirestoreAdapter({
+            projectId: 'my-gcp-project',
+            collections: {
+              testRuns: 'e2e_test_runs',
+              testCases: 'e2e_test_cases',
+              latestTestCases: 'e2e_latest_test_cases',
+            },
+          }),
+        ],
+      }),
+    ],
+  ],
+};
+```
+
+### With Service Account
+
+```typescript
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+  collections: {
+    testRuns: 'e2e_test_runs',
+    testCases: 'e2e_test_cases',
+    latestTestCases: 'e2e_latest_test_cases',
+  },
+})
+```
+
+### With Skip Conditions
+
+```typescript
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  collections: {
+    testRuns: 'e2e_test_runs',
+    testCases: 'e2e_test_cases',
+    latestTestCases: 'e2e_latest_test_cases',
+  },
+  skipConditions: {
+    skipPullRequests: true,  // Don't write PR results to Firestore
+  },
+})
+```
+
+### With Custom Retry
+
+```typescript
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  collections: {
+    testRuns: 'e2e_test_runs',
+    testCases: 'e2e_test_cases',
+    latestTestCases: 'e2e_latest_test_cases',
+  },
+  retry: {
+    maxRetries: 5,
+    initialDelayMs: 500,
+    maxDelayMs: 30000,
+  },
+})
+```
+
+## Authentication
+
+### Option 1: Application Default Credentials (Recommended)
+
+When `credentials` is not provided, the adapter uses Application Default Credentials (ADC):
+
+```bash
+# Option A: Set environment variable to service account key file
+export GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account-key.json
+
+# Option B: Use gcloud CLI (for local development)
+gcloud auth application-default login
+```
+
+### Option 2: Service Account JSON
+
+Provide credentials directly as JSON string or object:
+
+```typescript
+// From environment variable (JSON string)
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+  collections: { /* ... */ },
+})
+
+// As object
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  credentials: {
+    type: 'service_account',
+    project_id: 'my-gcp-project',
+    private_key_id: '...',
+    private_key: '-----BEGIN PRIVATE KEY-----\n...',
+    client_email: '...',
+    // ... rest of service account JSON
+  },
+  collections: { /* ... */ },
+})
+```
+
+## Collections Schema
+
+The adapter writes to three collections (you define the names):
+
+### testRuns Collection
+
+Stores test run summaries:
+
+```typescript
+{
+  runId: "github-run-12345",
+  timestamp: Timestamp,
+  overallStatus: "passed" | "failed" | ...,
+  totalTests: 50,
+  totalExecutions: 52,
+  passed: 48,
+  failed: 2,
+  skipped: 0,
+  durationMs: 120000,
+  passRate: 0.96,
+  averageTestDuration: 2400,
+  slowestTestDuration: 15000,
+  flakyTests: 2,
+  environment: {
+    branch: "main",
+    commit: "abc123",
+    // ... custom environment data
+  }
+}
+```
+
+### testCases Collection
+
+Stores individual test executions:
+
+```typescript
+{
+  testCaseId: "ACCOUNT_SECURITY_VIEW-TOKENS_VALID",
+  journeyId: "ACCOUNT_SECURITY_VIEW-TOKENS",
+  runId: "github-run-12345",
+  title: "user can view access tokens",
+  status: "passed",
+  projectName: "chromium",
+  durationMs: 2341,
+  timestamp: Timestamp,
+  buildId: "github-run-12345",
+  annotations: {
+    testSuiteName: "ACCOUNT_SECURITY",
+    journeyId: "ACCOUNT_SECURITY_VIEW-TOKENS",
+    testCaseId: "ACCOUNT_SECURITY_VIEW-TOKENS_VALID"
+  },
+  // error field present if status is "failed"
+}
+```
+
+### latestTestCases Collection
+
+Stores the latest status for each test case (updated on each run):
+
+```typescript
+{
+  // Document ID = testCaseId
+  testCaseId: "ACCOUNT_SECURITY_VIEW-TOKENS_VALID",
+  journeyId: "ACCOUNT_SECURITY_VIEW-TOKENS",
+  lastStatus: "passed",
+  lastRunId: "github-run-12345",
+  lastTimestamp: Timestamp,
+  lastDurationMs: 2341,
+}
+```
+
+This collection is useful for:
+- Quick status dashboards
+- Identifying consistently failing tests
+- Coverage reports
+
+## Features
+
+### Automatic Retry
+
+The adapter automatically retries failed operations with exponential backoff:
+
+```
+Attempt 1: immediate
+Attempt 2: wait 1000ms
+Attempt 3: wait 2000ms
+Attempt 4: wait 4000ms
+...up to maxDelayMs
+```
+
+Only **transient errors** are retried:
+- Network issues
+- Rate limits
+- Temporary unavailability
+
+**Non-retryable errors** fail immediately:
+- Authentication failures
+- Invalid data
+- Permission denied
+
+### Skip Pull Requests
+
+Avoid cluttering your database with PR test runs:
+
+```typescript
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  collections: { /* ... */ },
+  skipConditions: {
+    skipPullRequests: true,
+  },
+})
+```
+
+When `TRIGGER_TYPE` environment variable is `'pull_request'`, no data is written.
+
+### Non-Blocking Errors
+
+Write errors are logged but don't throw, allowing other adapters to continue.
+
+## CI/CD Integration
+
+### GitHub Actions
+
+```yaml
+env:
+  GOOGLE_APPLICATION_CREDENTIALS_JSON: ${{ secrets.GCP_SA_KEY }}
+  TRIGGER_TYPE: ${{ github.event_name }}
+
+steps:
+  - name: Run tests
+    run: npx playwright test
+```
+
+### GitLab CI
+
+```yaml
+variables:
+  GOOGLE_APPLICATION_CREDENTIALS_JSON: $GCP_SA_KEY
+  TRIGGER_TYPE: $CI_PIPELINE_SOURCE
+
+test:
+  script:
+    - npx playwright test
+```
+
+## Querying Data
+
+### Get Latest Test Status
+
+```typescript
+const snapshot = await db.collection('e2e_latest_test_cases')
+  .where('lastStatus', '==', 'failed')
+  .get();
+
+snapshot.docs.forEach(doc => {
+  console.log(`Failing: ${doc.id}`);
+});
+```
+
+### Get Test History
+
+```typescript
+const snapshot = await db.collection('e2e_test_cases')
+  .where('testCaseId', '==', 'ACCOUNT_SECURITY_VIEW-TOKENS_VALID')
+  .orderBy('timestamp', 'desc')
+  .limit(10)
+  .get();
+```
+
+### Get Run Summary
+
+```typescript
+const snapshot = await db.collection('e2e_test_runs')
+  .orderBy('timestamp', 'desc')
+  .limit(1)
+  .get();
+
+const latestRun = snapshot.docs[0].data();
+console.log(`Pass rate: ${latestRun.passRate * 100}%`);
+```
+
+## Troubleshooting
+
+### Authentication errors
+
+**Cause:** Invalid or missing credentials.
+
+**Solutions:**
+1. Verify service account has Firestore permissions
+2. Check `GOOGLE_APPLICATION_CREDENTIALS` path is correct
+3. Verify JSON credentials are valid
+
+### Permission denied
+
+**Cause:** Service account lacks Firestore permissions.
+
+**Solution:** Grant the service account these roles:
+- `roles/datastore.user` (read/write)
+- Or `roles/datastore.owner` (full access)
+
+### Rate limiting
+
+**Cause:** Too many writes in short period.
+
+**Solution:** The adapter handles this with automatic retry. For very high volume, consider batching or increasing retry limits.
+
+### Data not appearing
+
+**Possible causes:**
+1. `skipPullRequests` is true and `TRIGGER_TYPE` is `'pull_request'`
+2. Tests missing required annotations
+3. Write errors (check console logs)
+
+<Callout type="warning">
+  **Security:** Store service account credentials as secrets in your CI/CD system. Never commit them to your repository.
+</Callout>
+
+## Best Practices
+
+### 1. Use Separate Collections per Environment
+
+```typescript
+const env = process.env.TEST_ENV || 'dev';
+
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  collections: {
+    testRuns: `${env}_test_runs`,
+    testCases: `${env}_test_cases`,
+    latestTestCases: `${env}_latest_test_cases`,
+  },
+})
+```
+
+### 2. Set Up Firestore Indexes
+
+For efficient queries, create composite indexes:
+
+```
+Collection: e2e_test_cases
+Fields: testCaseId (Ascending), timestamp (Descending)
+
+Collection: e2e_test_runs
+Fields: environment.branch (Ascending), timestamp (Descending)
+```
+
+### 3. Configure TTL for Old Data
+
+Use Firestore TTL policies to automatically delete old test results:
+
+```typescript
+// In Firestore console or via API, set TTL on timestamp field
+// to automatically delete documents older than 90 days
+```
+

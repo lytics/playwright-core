@@ -1,0 +1,160 @@
+---
+title: Annotations Overview
+---
+
+import { Callout, Tabs } from 'nextra/components'
+
+# @lytics/playwright-annotations
+
+Generic annotation framework for Playwright tests with type-safe helpers and validation.
+
+## Installation
+
+<Tabs items={['npm', 'pnpm', 'yarn']}>
+  <Tabs.Tab>
+```bash
+npm install @lytics/playwright-annotations
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```bash
+pnpm add @lytics/playwright-annotations
+```
+  </Tabs.Tab>
+  <Tabs.Tab>
+```bash
+yarn add @lytics/playwright-annotations
+```
+  </Tabs.Tab>
+</Tabs>
+
+## What This Package Provides
+
+### For Everyone
+
+A **generic annotation framework** that any team can use:
+
+- ✅ Type-safe annotation helpers
+- ✅ Flexible validation framework
+- ✅ Works with any annotation schema
+- ✅ Full TypeScript support
+
+### For Contentstack Teams
+
+**Pre-built conventions** for journey-driven testing:
+
+- ✅ `testSuiteName` / `journeyId` / `testCaseId` pattern
+- ✅ Validation rules for naming hierarchy
+- ✅ Convenience helpers
+
+<Callout type="info">
+  You can use the Contentstack conventions as-is, extend them, or define your own schema entirely.
+</Callout>
+
+## Quick Start
+
+### Option A: Use Contentstack Conventions (Recommended)
+
+```typescript
+import { test } from '@playwright/test';
+import { pushSuiteAnnotation, pushTestAnnotations } from '@lytics/playwright-annotations';
+
+test.describe('Account Security @smoke', () => {
+  test.beforeEach(async ({}, testInfo) => {
+    pushSuiteAnnotation(testInfo, 'ACCOUNT_SECURITY');
+  });
+
+  test('user can view access tokens', async ({}, testInfo) => {
+    pushTestAnnotations(testInfo, {
+      journeyId: 'ACCOUNT_SECURITY_VIEW-TOKENS',
+      testCaseId: 'ACCOUNT_SECURITY_VIEW-TOKENS_VALID',
+    });
+
+    // Your test implementation...
+  });
+});
+```
+
+### Option B: Define Your Own Schema
+
+```typescript
+import { pushAnnotations, createValidator } from '@lytics/playwright-annotations';
+import type { TestAnnotations } from '@lytics/playwright-annotations';
+
+// 1. Define your annotation schema
+interface MyTeamAnnotations extends TestAnnotations {
+  featureArea: string;
+  ticketId: string;
+  priority: 'high' | 'medium' | 'low';
+}
+
+// 2. Create a validator
+const validateMyAnnotations = createValidator<MyTeamAnnotations>({
+  rules: [
+    (annotations) => ({
+      valid: Boolean(annotations.featureArea),
+      errors: annotations.featureArea ? [] : ['featureArea is required'],
+      warnings: [],
+    }),
+    (annotations) => ({
+      valid: /^[A-Z]+-\d+$/.test(annotations.ticketId),
+      errors: /^[A-Z]+-\d+$/.test(annotations.ticketId) 
+        ? [] 
+        : ['ticketId must match pattern: PROJECT-123'],
+      warnings: [],
+    }),
+  ]
+});
+
+// 3. Use in your tests
+test('my feature', async ({}, testInfo) => {
+  const annotations: MyTeamAnnotations = {
+    featureArea: 'auth',
+    ticketId: 'JIRA-123',
+    priority: 'high'
+  };
+
+  const validation = validateMyAnnotations(annotations);
+  if (!validation.valid) {
+    throw new Error(`Invalid annotations: ${validation.errors.join(', ')}`);
+  }
+
+  pushAnnotations(testInfo, annotations);
+});
+```
+
+## Why Annotations?
+
+Annotations enable:
+
+- 📊 **Observability** — Centralized dashboards showing test health
+- 🔗 **Traceability** — Link tests to user journeys and requirements
+- 📈 **Trend Analysis** — Track test stability over time
+- 🎯 **Coverage Tracking** — Identify gaps in test coverage
+- 🔍 **Querying** — Find all tests for a journey or suite
+
+## Integration with Other Packages
+
+### With Reporter
+
+Annotations are consumed by `@lytics/playwright-reporter`:
+
+```typescript
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+export default new CoreReporter({
+  adapters: [
+    new FilesystemAdapter({ outputDir: './test-results' }),
+  ],
+});
+```
+
+The reporter extracts annotations from tests and includes them in the output, enabling filtering, grouping, and analysis.
+
+## Next Steps
+
+- [Schema & Types](/docs/annotations/schema) — Type definitions and interfaces
+- [Helper Functions](/docs/annotations/helpers) — API reference for helpers
+- [Validation](/docs/annotations/validation) — Validation framework and rules
+
