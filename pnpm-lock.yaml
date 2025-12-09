@@ -45,10 +45,10 @@ importers:
         specifier: ^7.0.0
         version: 7.11.6
       '@lytics/playwright-annotations':
-        specifier: ^0.1.0
+        specifier: ^0.2.0
         version: link:../annotations
       '@lytics/playwright-reporter':
-        specifier: ^0.1.0
+        specifier: ^0.1.1
         version: link:../reporter
       '@lytics/playwright-slack':
         specifier: ^0.3.1
@@ -96,7 +96,7 @@ importers:
   packages/reporter:
     dependencies:
       '@lytics/playwright-annotations':
-        specifier: ^0.1.0
+        specifier: ^0.2.0
         version: link:../annotations
     devDependencies:
       '@playwright/test':
