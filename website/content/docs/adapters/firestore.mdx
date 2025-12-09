@@ -303,6 +303,142 @@ When `TRIGGER_TYPE` environment variable is `'pull_request'`, no data is written
 
 Write errors are logged but don't throw, allowing other adapters to continue.
 
+## Local Development
+
+By default, you may want to **disable Firestore writes for local runs** to avoid polluting production data. Here are several patterns for handling this:
+
+### Pattern 1: Environment-Based Toggle (Recommended)
+
+Create a custom reporter that conditionally enables Firestore:
+
+```typescript
+// reporter.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+import type { ResultAdapter } from '@lytics/playwright-reporter';
+import { readFileSync } from 'fs';
+
+const { GCP_PROJECT_ID, GOOGLE_APPLICATION_CREDENTIALS, TEST_ENV } = process.env;
+const isProduction = TEST_ENV === 'production';
+
+// Build adapters list
+const adapters: ResultAdapter[] = [
+  // Always write to filesystem for local debugging
+  new FilesystemAdapter({ outputDir: './test-results' }),
+];
+
+// Only add Firestore in production with valid credentials
+if (isProduction && GCP_PROJECT_ID && GOOGLE_APPLICATION_CREDENTIALS) {
+  try {
+    // Handle both file path and JSON string
+    const credentials = GOOGLE_APPLICATION_CREDENTIALS.startsWith('{')
+      ? GOOGLE_APPLICATION_CREDENTIALS
+      : readFileSync(GOOGLE_APPLICATION_CREDENTIALS, 'utf8');
+
+    adapters.push(new FirestoreAdapter({
+      projectId: GCP_PROJECT_ID,
+      credentials,
+      collections: {
+        testRuns: 'test_runs',
+        testCases: 'test_cases',
+        latestTestCases: 'latest_test_cases',
+      },
+      skipConditions: {
+        skipPullRequests: true,
+      },
+    }));
+    console.log('✅ Firestore adapter configured');
+  } catch (error) {
+    console.warn('⚠️ Failed to configure Firestore:', error);
+  }
+} else {
+  console.log('ℹ️ Firestore disabled (not production or missing credentials)');
+}
+
+export default class CustomReporter extends CoreReporter {
+  constructor() {
+    super({ adapters });
+  }
+}
+```
+
+Then in `playwright.config.ts`:
+
+```typescript
+export default defineConfig({
+  reporter: [
+    ['list'],
+    ['./reporter.ts'],
+  ],
+});
+```
+
+**Local run:** `npx playwright test` → writes to filesystem only
+
+**Production run:** `TEST_ENV=production npx playwright test` → writes to both
+
+### Pattern 2: Separate Dev Collections
+
+Write local runs to separate collections so they don't affect production data:
+
+```typescript
+const env = process.env.TEST_ENV || 'dev';
+
+new FirestoreAdapter({
+  projectId: 'my-gcp-project',
+  credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+  collections: {
+    testRuns: `${env}_test_runs`,           // dev_test_runs or production_test_runs
+    testCases: `${env}_test_cases`,
+    latestTestCases: `${env}_latest_test_cases`,
+  },
+})
+```
+
+**Local run:** `npx playwright test` → writes to `dev_*` collections
+
+**Production run:** `TEST_ENV=production npx playwright test` → writes to `production_*` collections
+
+### Pattern 3: Firestore Emulator
+
+For testing Firestore integration without a real GCP project:
+
+```bash
+# Install and start the emulator
+gcloud components install cloud-firestore-emulator
+gcloud emulators firestore start --host-port=localhost:8080
+```
+
+```bash
+# In another terminal, set the emulator host
+export FIRESTORE_EMULATOR_HOST="localhost:8080"
+npx playwright test
+```
+
+The `@google-cloud/firestore` client automatically uses the emulator when `FIRESTORE_EMULATOR_HOST` is set.
+
+### Pattern 4: Explicit Enable Flag
+
+Add an explicit flag to enable Firestore:
+
+```typescript
+const shouldWriteToFirestore = 
+  process.env.FIRESTORE_ENABLED === 'true' &&
+  process.env.GCP_PROJECT_ID &&
+  process.env.GOOGLE_APPLICATION_CREDENTIALS;
+
+if (shouldWriteToFirestore) {
+  adapters.push(new FirestoreAdapter({ /* ... */ }));
+}
+```
+
+**Local run with Firestore:** `FIRESTORE_ENABLED=true npx playwright test`
+
+<Callout type="info">
+  **Recommendation:** Use Pattern 1 (environment-based toggle) for most teams. It's explicit, safe by default, and matches how CI/CD pipelines typically work.
+</Callout>
+
 ## CI/CD Integration
 
 ### GitHub Actions

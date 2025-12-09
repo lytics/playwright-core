@@ -51,6 +51,10 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.40.0",
+    "@types/node": "^22.0.0",
     "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "@lytics/kero": "^1.0.0"
   }
 }
