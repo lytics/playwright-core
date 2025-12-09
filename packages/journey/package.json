@@ -1,6 +1,6 @@
 {
   "name": "@lytics/playwright-journey",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Journey-driven test generation and management (Lytics-specific workflow)",
   "private": true,
   "main": "./dist/index.js",
