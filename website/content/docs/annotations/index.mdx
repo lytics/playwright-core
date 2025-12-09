@@ -152,6 +152,44 @@ export default new CoreReporter({
 
 The reporter extracts annotations from tests and includes them in the output, enabling filtering, grouping, and analysis.
 
+## Troubleshooting
+
+### Debug Mode
+
+If annotations aren't working as expected, enable debug mode to see detailed logging:
+
+```bash
+PLAYWRIGHT_ANNOTATIONS_DEBUG=true npx playwright test
+```
+
+This outputs verbose logs showing:
+- When each annotation helper is called
+- What annotations exist at each step
+- Validation results and any errors
+
+Example output:
+
+```
+🔍 [playwright-annotations] pushSuiteAnnotation called {
+  "testTitle": "user can view access tokens",
+  "testSuiteName": "ACCOUNT_SECURITY",
+  "existingAnnotations": []
+}
+🔍 [playwright-annotations] pushTestAnnotations called {
+  "testTitle": "user can view access tokens",
+  "annotations": { "journeyId": "...", "testCaseId": "..." },
+  "existingAnnotations": [{ "type": "testSuiteName", "description": "ACCOUNT_SECURITY" }]
+}
+```
+
+### Common Issues
+
+| Issue | Cause | Solution |
+|-------|-------|----------|
+| `testSuiteName must be set` | `beforeEach` not running or missing `testInfo` | Ensure `pushSuiteAnnotation` is in `beforeEach` with `testInfo` parameter |
+| Validation errors | Naming hierarchy not followed | Check that `testCaseId` starts with `journeyId` |
+| Annotations not appearing | Wrong `testInfo` scope | Use `beforeEach` (not `beforeAll`) for suite annotations |
+
 ## Next Steps
 
 - [Schema & Types](/docs/annotations/schema) — Type definitions and interfaces

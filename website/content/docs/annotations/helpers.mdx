@@ -283,3 +283,29 @@ test('my test', async ({}, testInfo) => {
 });
 ```
 
+## Debug Mode
+
+Enable verbose logging to troubleshoot annotation issues:
+
+```bash
+PLAYWRIGHT_ANNOTATIONS_DEBUG=true npx playwright test
+```
+
+When enabled, all helper functions log detailed information:
+
+```
+🔍 [playwright-annotations] pushSuiteAnnotation called {
+  "testTitle": "user can view access tokens",
+  "testSuiteName": "ACCOUNT_SECURITY",
+  "existingAnnotations": []
+}
+🔍 [playwright-annotations] pushSuiteAnnotation complete {
+  "finalAnnotations": [{ "type": "testSuiteName", "description": "ACCOUNT_SECURITY" }]
+}
+```
+
+This helps diagnose:
+- Whether `beforeEach` is running before your test
+- What annotations exist at each step
+- Validation errors and their causes
+
