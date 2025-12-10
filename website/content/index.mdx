@@ -3,6 +3,7 @@ title: playwright-core
 ---
 
 import { Callout, Steps, Tabs, Cards } from 'nextra/components'
+import { versionString } from './latest-versions'
 
 # playwright-core
 
@@ -11,7 +12,7 @@ Annotation-driven Playwright testing infrastructure for better observability and
 [Get Started](/docs) · [View on GitHub](https://github.com/lytics/playwright-core)
 
 <Callout type="default">
-  **Now Available** — `@lytics/playwright-annotations@0.1.0`, `@lytics/playwright-reporter@0.1.0`, `@lytics/playwright-adapters@1.0.0` [View releases →](https://github.com/lytics/playwright-core/releases)
+  **Now Available** — {versionString} [View releases →](https://github.com/lytics/playwright-core/releases)
 </Callout>
 
 <Callout type="info">
@@ -42,23 +43,40 @@ ACCOUNT_SECURITY (Test Suite)
 
 ## Quick Example
 
+**Step 1: Create a reporter file**
+
 ```typescript
-import { test } from "@playwright/test";
-import { pushSuiteAnnotation, pushTestAnnotations } from "@lytics/playwright-annotations";
+// reporter.ts
 import { CoreReporter } from "@lytics/playwright-reporter";
 import { FilesystemAdapter } from "@lytics/playwright-adapters/filesystem";
 
-// Configure reporter in playwright.config.ts
-export default {
-  reporter: [
-    ['list'],
-    [new CoreReporter({
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
       adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
-    })]
-  ]
-};
+    });
+  }
+}
 
-// Write annotated tests
+export default CustomReporter;
+```
+
+**Step 2: Configure Playwright**
+
+```typescript
+// playwright.config.ts
+export default {
+  reporter: [['list'], ['./reporter.ts']]
+};
+```
+
+**Step 3: Write annotated tests**
+
+```typescript
+// tests/account-security.spec.ts
+import { test } from "@playwright/test";
+import { pushSuiteAnnotation, pushTestAnnotations } from "@lytics/playwright-annotations";
+
 test.describe("Account Security @smoke", () => {
   test.beforeEach(async ({}, testInfo) => {
     pushSuiteAnnotation(testInfo, "ACCOUNT_SECURITY");
@@ -98,20 +116,30 @@ test.describe("Account Security @smoke", () => {
 npm install @lytics/playwright-annotations @lytics/playwright-reporter @lytics/playwright-adapters
 ```
 
-### Configure reporter
+### Create a reporter file
 
 ```typescript
-// playwright.config.ts
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
-export default {
-  reporter: [
-    ['list'],
-    [new CoreReporter({
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
       adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
-    })]
-  ]
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+### Configure Playwright
+
+```typescript
+// playwright.config.ts
+export default {
+  reporter: [['list'], ['./reporter.ts']]
 };
 ```
 

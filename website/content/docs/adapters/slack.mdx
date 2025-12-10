@@ -61,23 +61,34 @@ interface SlackAdapterConfig {
 
 ### Basic Usage
 
+Create a reporter file:
+
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { SlackAdapter } from '@lytics/playwright-adapters/slack';
 
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new SlackAdapter({
+          webhookUrl: process.env.SLACK_WEBHOOK_URL!,
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Reference it in your config:
+
+```typescript
+// playwright.config.ts
 export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new SlackAdapter({
-            webhookUrl: process.env.SLACK_WEBHOOK_URL,
-          }),
-        ],
-      }),
-    ],
-  ],
+  reporter: [['list'], ['./reporter.ts']],
 };
 ```
 

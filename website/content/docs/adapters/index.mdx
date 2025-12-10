@@ -44,24 +44,32 @@ yarn add @lytics/playwright-adapters
 
 ## Quick Start
 
+Playwright reporters must be specified as **file paths**. Create a reporter file:
+
 ### Single Adapter
 
 ```typescript
-// playwright.config.ts
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+```typescript
+// playwright.config.ts
 export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' })
-        ]
-      })
-    ]
-  ],
+  reporter: [['list'], ['./reporter.ts']],
 };
 ```
 
@@ -70,41 +78,41 @@ export default {
 All adapters run in parallel:
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 import { SlackAdapter } from '@lytics/playwright-adapters/slack';
 import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
 
-export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          // Always write to filesystem for debugging
-          new FilesystemAdapter({ outputDir: './test-results' }),
-          
-          // Send Slack notifications in production
-          new SlackAdapter({
-            webhookUrl: process.env.SLACK_WEBHOOK_URL,
-            environment: 'Production',
-            productionOnly: true,
-          }),
-          
-          // Store in Firestore for dashboards
-          new FirestoreAdapter({
-            projectId: 'my-gcp-project',
-            collections: {
-              testRuns: 'e2e_test_runs',
-              testCases: 'e2e_test_cases',
-              latestTestCases: 'e2e_latest_test_cases',
-            },
-          }),
-        ]
-      })
-    ]
-  ],
-};
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        // Always write to filesystem for debugging
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        
+        // Send Slack notifications in production
+        new SlackAdapter({
+          webhookUrl: process.env.SLACK_WEBHOOK_URL!,
+          environment: 'Production',
+          productionOnly: true,
+        }),
+        
+        // Store in Firestore for dashboards
+        new FirestoreAdapter({
+          projectId: 'my-gcp-project',
+          collections: {
+            testRuns: 'e2e_test_runs',
+            testCases: 'e2e_test_cases',
+            latestTestCases: 'e2e_latest_test_cases',
+          },
+        }),
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
 ```
 
 ## Import Paths

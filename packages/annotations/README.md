@@ -301,20 +301,37 @@ Annotations enable:
 
 ### With Reporter
 
-Annotations are consumed by `@lytics/playwright-reporter`:
+Annotations are consumed by `@lytics/playwright-reporter`. Create a reporter file:
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
 
-export default new CoreReporter({
-  adapters: [
-    new FirestoreAdapter({
-      projectId: 'my-project',
-      // Adapter uses annotations for querying and grouping
-    }),
-  ],
-});
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FirestoreAdapter({
+          projectId: 'my-project',
+          collections: { /* ... */ },
+          // Adapter uses annotations for querying and grouping
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Reference it in your config:
+
+```typescript
+// playwright.config.ts
+export default {
+  reporter: [['list'], ['./reporter.ts']]
+};
 ```
 
 ### With Journey Tools

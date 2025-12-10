@@ -31,24 +31,39 @@ yarn add @lytics/playwright-reporter @lytics/playwright-annotations
 
 ## Quick Start
 
+Playwright reporters must be specified as **file paths**, not class instances. Create a reporter file that extends `CoreReporter`:
+
+**Step 1: Create a reporter file**
+
 ```typescript
-// playwright.config.ts
-import { defineConfig } from '@playwright/test';
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+**Step 2: Reference it in your config**
+
+```typescript
+// playwright.config.ts
+import { defineConfig } from '@playwright/test';
+
 export default defineConfig({
   reporter: [
-    ['list'], // Built-in reporter
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' })
-        ]
-      })
-    ]
+    ['list'],
+    ['./reporter.ts'],
   ],
-  // ... rest of config
 });
 ```
 
@@ -57,36 +72,46 @@ export default defineConfig({
 ### Basic Configuration
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
-const reporter = new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' })
-  ]
-});
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ]
+    });
+  }
+}
 
-export default reporter;
+export default CustomReporter;
 ```
 
 ### Multiple Adapters
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 import { SlackAdapter } from '@lytics/playwright-adapters/slack';
 
-const reporter = new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' }),
-    new SlackAdapter({ 
-      webhookUrl: process.env.SLACK_WEBHOOK_URL,
-      notifyOnFailure: true 
-    })
-  ]
-});
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        new SlackAdapter({ 
+          webhookUrl: process.env.SLACK_WEBHOOK_URL!,
+          notifyOnFailure: true 
+        })
+      ]
+    });
+  }
+}
 
-export default reporter;
+export default CustomReporter;
 ```
 
 ### Environment Enrichment
@@ -94,16 +119,28 @@ export default reporter;
 Add custom environment data to test runs:
 
 ```typescript
-const reporter = new CoreReporter({
-  adapters: [/* ... */],
-  environmentEnricher: () => ({
-    branch: process.env.GITHUB_REF,
-    commit: process.env.GITHUB_SHA,
-    author: process.env.GITHUB_ACTOR,
-    buildNumber: process.env.GITHUB_RUN_NUMBER,
-    nodeVersion: process.version,
-  })
-});
+// reporter.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ],
+      environmentEnricher: () => ({
+        branch: process.env.GITHUB_REF,
+        commit: process.env.GITHUB_SHA,
+        author: process.env.GITHUB_ACTOR,
+        buildNumber: process.env.GITHUB_RUN_NUMBER,
+        nodeVersion: process.version,
+      })
+    });
+  }
+}
+
+export default CustomReporter;
 ```
 
 ## Core Types

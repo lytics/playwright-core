@@ -5,15 +5,31 @@
  *
  * ## Usage
  *
+ * Playwright reporters must be specified as file paths. Create a reporter file:
+ *
  * ```typescript
+ * // reporter.ts
  * import { CoreReporter } from '@lytics/playwright-reporter';
  * import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
  *
- * export default new CoreReporter({
- *   adapters: [
- *     new FilesystemAdapter({ outputDir: './test-results' })
- *   ]
- * });
+ * class CustomReporter extends CoreReporter {
+ *   constructor() {
+ *     super({
+ *       adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
+ *     });
+ *   }
+ * }
+ *
+ * export default CustomReporter;
+ * ```
+ *
+ * Then reference it in your config:
+ *
+ * ```typescript
+ * // playwright.config.ts
+ * export default {
+ *   reporter: [['list'], ['./reporter.ts']]
+ * };
  * ```
  *
  * @packageDocumentation
