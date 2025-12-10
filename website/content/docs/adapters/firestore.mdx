@@ -69,28 +69,39 @@ interface FirestoreAdapterConfig {
 
 ### Basic Usage
 
+Create a reporter file:
+
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
 
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FirestoreAdapter({
+          projectId: 'my-gcp-project',
+          collections: {
+            testRuns: 'e2e_test_runs',
+            testCases: 'e2e_test_cases',
+            latestTestCases: 'e2e_latest_test_cases',
+          },
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Reference it in your config:
+
+```typescript
+// playwright.config.ts
 export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FirestoreAdapter({
-            projectId: 'my-gcp-project',
-            collections: {
-              testRuns: 'e2e_test_runs',
-              testCases: 'e2e_test_cases',
-              latestTestCases: 'e2e_latest_test_cases',
-            },
-          }),
-        ],
-      }),
-    ],
-  ],
+  reporter: [['list'], ['./reporter.ts']],
 };
 ```
 

@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "repository": {
+    "path": ".",
+    "excludePatterns": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.git/**",
+      "**/coverage/**"
+    ],
+    "languages": [
+      "typescript",
+      "javascript",
+      "markdown"
+    ]
+  },
+  "mcp": {
+    "adapters": {
+      "search": {
+        "enabled": true
+      },
+      "refs": {
+        "enabled": true
+      },
+      "map": {
+        "enabled": true
+      },
+      "history": {
+        "enabled": true
+      },
+      "plan": {
+        "enabled": true
+      },
+      "explore": {
+        "enabled": true
+      },
+      "github": {
+        "enabled": true
+      },
+      "status": {
+        "enabled": true
+      },
+      "health": {
+        "enabled": true
+      }
+    }
+  },
+  "repositoryPath": "/Users/prosseng/workspace/playwright-core",
+  "excludePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/.git/**",
+    "**/coverage/**"
+  ],
+  "languages": [
+    "typescript",
+    "javascript",
+    "markdown"
+  ],
+  "embeddingModel": "Xenova/all-MiniLM-L6-v2",
+  "dimension": 384
+}

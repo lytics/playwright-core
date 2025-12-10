@@ -38,20 +38,40 @@ npm install @lytics/playwright-journey
 
 ### Basic Usage
 
+**Step 1: Create a reporter file**
+
 ```typescript
-import { test as base } from "@playwright/test";
-import { pushSuiteAnnotation, pushTestAnnotations } from "@lytics/playwright-annotations";
+// reporter.ts
 import { CoreReporter } from "@lytics/playwright-reporter";
 import { FilesystemAdapter } from "@lytics/playwright-adapters/filesystem";
 
-// Configure reporter
-export default new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' })
-  ]
-});
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
+    });
+  }
+}
 
-// Write tests
+export default CustomReporter;
+```
+
+**Step 2: Configure Playwright**
+
+```typescript
+// playwright.config.ts
+export default {
+  reporter: [['list'], ['./reporter.ts']]
+};
+```
+
+**Step 3: Write annotated tests**
+
+```typescript
+// tests/my-feature.spec.ts
+import { test } from "@playwright/test";
+import { pushSuiteAnnotation, pushTestAnnotations } from "@lytics/playwright-annotations";
+
 test.describe("My Feature @smoke", () => {
   test.beforeEach(async ({}, testInfo) => {
     pushSuiteAnnotation(testInfo, "MY-PRODUCT");

@@ -38,23 +38,34 @@ interface FilesystemAdapterConfig {
 
 ### Basic Usage
 
+Create a reporter file:
+
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({
+          outputDir: './test-results',
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Reference it in your config:
+
+```typescript
+// playwright.config.ts
 export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({
-            outputDir: './test-results',
-          }),
-        ],
-      }),
-    ],
-  ],
+  reporter: [['list'], ['./reporter.ts']],
 };
 ```
 

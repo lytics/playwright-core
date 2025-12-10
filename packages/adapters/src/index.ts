@@ -11,25 +11,32 @@
  *
  * @example
  * ```typescript
+ * // reporter.ts
  * import { CoreReporter } from '@lytics/playwright-reporter';
  * import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
  * import { SlackAdapter } from '@lytics/playwright-adapters/slack';
  * import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
  *
- * const reporter = new CoreReporter({
- *   adapters: [
- *     new FilesystemAdapter({ outputDir: './test-results' }),
- *     new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL }),
- *     new FirestoreAdapter({
- *       projectId: 'my-gcp-project',
- *       collections: {
- *         testRuns: 'test_runs',
- *         testCases: 'test_cases',
- *         latestTestCases: 'latest_test_cases'
- *       }
- *     })
- *   ]
- * });
+ * class CustomReporter extends CoreReporter {
+ *   constructor() {
+ *     super({
+ *       adapters: [
+ *         new FilesystemAdapter({ outputDir: './test-results' }),
+ *         new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL! }),
+ *         new FirestoreAdapter({
+ *           projectId: 'my-gcp-project',
+ *           collections: {
+ *             testRuns: 'test_runs',
+ *             testCases: 'test_cases',
+ *             latestTestCases: 'latest_test_cases'
+ *           }
+ *         })
+ *       ]
+ *     });
+ *   }
+ * }
+ *
+ * export default CustomReporter;
  * ```
  *
  * @packageDocumentation

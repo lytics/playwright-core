@@ -137,17 +137,33 @@ Annotations enable:
 
 ### With Reporter
 
-Annotations are consumed by `@lytics/playwright-reporter`:
+Annotations are consumed by `@lytics/playwright-reporter`. Create a reporter file:
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
-export default new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' }),
-  ],
-});
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Then reference it in your config:
+
+```typescript
+// playwright.config.ts
+export default {
+  reporter: [['list'], ['./reporter.ts']]
+};
 ```
 
 The reporter extracts annotations from tests and includes them in the output, enabling filtering, grouping, and analysis.

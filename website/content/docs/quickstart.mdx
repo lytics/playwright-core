@@ -29,26 +29,40 @@ yarn add @lytics/playwright-annotations @lytics/playwright-reporter @lytics/play
   </Tabs.Tab>
 </Tabs>
 
-### Configure the reporter
+### Create a reporter file
 
-Update your `playwright.config.ts` to use the CoreReporter:
+Playwright reporters must be specified as file paths. Create a reporter file that extends `CoreReporter`:
+
+```typescript
+// reporter.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+### Configure Playwright
+
+Reference the reporter file in your config:
 
 ```typescript
 // playwright.config.ts
 import { defineConfig } from '@playwright/test';
-import { CoreReporter } from '@lytics/playwright-reporter';
-import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
 export default defineConfig({
   reporter: [
     ['list'], // Keep the built-in list reporter for console output
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' })
-        ]
-      })
-    ]
+    ['./reporter.ts'],
   ],
   // ... rest of your config
 });
@@ -120,29 +134,29 @@ test-results/
 
 ### Add more adapters
 
-Send results to multiple destinations:
+Send results to multiple destinations by updating your reporter file:
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 import { SlackAdapter } from '@lytics/playwright-adapters/slack';
 
-export default defineConfig({
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' }),
-          new SlackAdapter({
-            webhookUrl: process.env.SLACK_WEBHOOK_URL,
-            environment: 'Production',
-          })
-        ]
-      })
-    ]
-  ],
-});
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        new SlackAdapter({
+          webhookUrl: process.env.SLACK_WEBHOOK_URL!,
+          environment: 'Production',
+        })
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
 ```
 
 ### Add environment metadata
@@ -150,15 +164,20 @@ export default defineConfig({
 Enrich test runs with CI/CD information:
 
 ```typescript
-new CoreReporter({
-  adapters: [/* ... */],
-  environmentEnricher: () => ({
-    branch: process.env.GITHUB_REF,
-    commit: process.env.GITHUB_SHA,
-    author: process.env.GITHUB_ACTOR,
-    buildNumber: process.env.GITHUB_RUN_NUMBER,
-  })
-})
+// reporter.ts
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [/* ... */],
+      environmentEnricher: () => ({
+        branch: process.env.GITHUB_REF,
+        commit: process.env.GITHUB_SHA,
+        author: process.env.GITHUB_ACTOR,
+        buildNumber: process.env.GITHUB_RUN_NUMBER,
+      })
+    });
+  }
+}
 ```
 
 ## Learn More

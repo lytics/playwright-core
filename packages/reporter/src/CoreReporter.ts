@@ -28,19 +28,22 @@ const isFailStatus = (status: string): status is 'failed' | 'timedOut' =>
  *
  * @example
  * ```typescript
- * // playwright.config.ts
+ * // reporter.ts - Create a file that extends CoreReporter
  * import { CoreReporter } from '@lytics/playwright-reporter';
  * import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
  *
+ * class CustomReporter extends CoreReporter {
+ *   constructor() {
+ *     super({
+ *       adapters: [new FilesystemAdapter({ outputDir: './test-results' })]
+ *     });
+ *   }
+ * }
+ * export default CustomReporter;
+ *
+ * // playwright.config.ts - Reference the reporter file by path
  * export default {
- *   reporter: [
- *     ['list'],
- *     [new CoreReporter({
- *       adapters: [
- *         new FilesystemAdapter({ outputDir: './test-results' })
- *       ]
- *     })]
- *   ]
+ *   reporter: [['list'], ['./reporter.ts']]
  * };
  * ```
  */

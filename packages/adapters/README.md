@@ -27,24 +27,35 @@ Writes test results to JSON files on the local filesystem. Useful for local deve
 
 **Example:**
 
+Create a reporter file:
+
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({
+          outputDir: './test-results',
+          pretty: true, // default: true
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Reference it in your config:
+
+```typescript
+// playwright.config.ts
 export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({
-            outputDir: './test-results',
-            pretty: true, // default: true
-          }),
-        ],
-      }),
-    ],
-  ],
+  reporter: [['list'], ['./reporter.ts']],
 };
 ```
 
@@ -88,32 +99,32 @@ Sends test results to Slack channels using `@lytics/playwright-slack`. Automatic
 **Example:**
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 import { SlackAdapter } from '@lytics/playwright-adapters/slack';
 
-export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' }),
-          new SlackAdapter({
-            webhookUrl: process.env.SLACK_WEBHOOK_URL,
-            environment: 'Production',
-            productionOnly: true, // default: true
-            skipPullRequests: true, // default: true
-            dashboardUrl: 'https://dashboard.example.com',
-            ciJobUrl: process.env.CI_JOB_URL,
-            artifactBaseUrl: process.env.ARTIFACT_BASE_URL,
-            triggerType: process.env.TRIGGER_TYPE,
-          }),
-        ],
-      }),
-    ],
-  ],
-};
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        new SlackAdapter({
+          webhookUrl: process.env.SLACK_WEBHOOK_URL!,
+          environment: 'Production',
+          productionOnly: true, // default: true
+          skipPullRequests: true, // default: true
+          dashboardUrl: 'https://dashboard.example.com',
+          ciJobUrl: process.env.CI_JOB_URL,
+          artifactBaseUrl: process.env.ARTIFACT_BASE_URL,
+          triggerType: process.env.TRIGGER_TYPE,
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
 ```
 
 **Configuration:**
@@ -165,33 +176,33 @@ Writes test results to Google Cloud Firestore. Supports automatic retry with exp
 **Example:**
 
 ```typescript
+// reporter.ts
 import { CoreReporter } from '@lytics/playwright-reporter';
 import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
 
-export default {
-  reporter: [
-    ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FirestoreAdapter({
-            projectId: 'my-gcp-project',
-            credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
-            // Configure your own collection names to match your Firestore schema
-            collections: {
-              testRuns: 'your_test_runs_collection',
-              testCases: 'your_test_cases_collection',
-              latestTestCases: 'your_latest_test_cases_collection',
-            },
-            skipConditions: {
-              skipPullRequests: true,
-            },
-          }),
-        ],
-      }),
-    ],
-  ],
-};
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FirestoreAdapter({
+          projectId: 'my-gcp-project',
+          credentials: process.env.GOOGLE_APPLICATION_CREDENTIALS_JSON,
+          // Configure your own collection names to match your Firestore schema
+          collections: {
+            testRuns: 'your_test_runs_collection',
+            testCases: 'your_test_cases_collection',
+            latestTestCases: 'your_latest_test_cases_collection',
+          },
+          skipConditions: {
+            skipPullRequests: true,
+          },
+        }),
+      ],
+    });
+  }
+}
+
+export default CustomReporter;
 ```
 
 **Configuration:**

@@ -41,22 +41,36 @@ yarn add @lytics/playwright-reporter @lytics/playwright-annotations
 
 ## Quick Start
 
+Playwright reporters must be specified as **file paths**, not class instances. Create a reporter file:
+
+```typescript
+// reporter.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+Then reference it in your config:
+
 ```typescript
 // playwright.config.ts
 import { defineConfig } from '@playwright/test';
-import { CoreReporter } from '@lytics/playwright-reporter';
-import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
 export default defineConfig({
   reporter: [
     ['list'], // Built-in reporter for console output
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' })
-        ]
-      })
-    ]
+    ['./reporter.ts'],
   ],
 });
 ```
@@ -68,17 +82,25 @@ export default defineConfig({
 Write results to multiple backends simultaneously:
 
 ```typescript
+// reporter.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
 import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 import { SlackAdapter } from '@lytics/playwright-adapters/slack';
 import { FirestoreAdapter } from '@lytics/playwright-adapters/firestore';
 
-new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' }),
-    new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL }),
-    new FirestoreAdapter({ projectId: 'my-project', collections: { /* ... */ } }),
-  ]
-})
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL! }),
+        new FirestoreAdapter({ projectId: 'my-project', collections: { /* ... */ } }),
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
 ```
 
 ### Annotation Validation
@@ -146,16 +168,21 @@ interface TestError {
 Add custom metadata to test runs:
 
 ```typescript
-new CoreReporter({
-  adapters: [/* ... */],
-  environmentEnricher: () => ({
-    branch: process.env.GITHUB_REF,
-    commit: process.env.GITHUB_SHA,
-    author: process.env.GITHUB_ACTOR,
-    buildNumber: process.env.GITHUB_RUN_NUMBER,
-    nodeVersion: process.version,
-  })
-})
+// reporter.ts
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [/* ... */],
+      environmentEnricher: () => ({
+        branch: process.env.GITHUB_REF,
+        commit: process.env.GITHUB_SHA,
+        author: process.env.GITHUB_ACTOR,
+        buildNumber: process.env.GITHUB_RUN_NUMBER,
+        nodeVersion: process.version,
+      })
+    });
+  }
+}
 ```
 
 ## How It Works

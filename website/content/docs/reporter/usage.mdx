@@ -10,22 +10,38 @@ Detailed guide to configuring and using the CoreReporter.
 
 ## Basic Configuration
 
+Playwright reporters must be specified as **file paths**, not class instances. Create a reporter file that extends `CoreReporter`:
+
+**Step 1: Create a reporter file**
+
+```typescript
+// reporter.ts
+import { CoreReporter } from '@lytics/playwright-reporter';
+import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
+
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' })
+      ]
+    });
+  }
+}
+
+export default CustomReporter;
+```
+
+**Step 2: Reference it in your config**
+
 ```typescript
 // playwright.config.ts
 import { defineConfig } from '@playwright/test';
-import { CoreReporter } from '@lytics/playwright-reporter';
-import { FilesystemAdapter } from '@lytics/playwright-adapters/filesystem';
 
 export default defineConfig({
   reporter: [
     ['list'],
-    [
-      new CoreReporter({
-        adapters: [
-          new FilesystemAdapter({ outputDir: './test-results' })
-        ]
-      })
-    ]
+    ['./reporter.ts'],
   ],
 });
 ```
@@ -49,12 +65,17 @@ interface CoreReporterConfig {
 Array of adapters that implement the `ResultAdapter` interface. All adapters run in parallel.
 
 ```typescript
-new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' }),
-    new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL }),
-  ]
-})
+// reporter.ts
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        new SlackAdapter({ webhookUrl: process.env.SLACK_WEBHOOK_URL! }),
+      ]
+    });
+  }
+}
 ```
 
 ### environmentEnricher
@@ -62,24 +83,28 @@ new CoreReporter({
 Optional function that returns environment metadata to include in test runs:
 
 ```typescript
-new CoreReporter({
-  adapters: [/* ... */],
-  environmentEnricher: () => ({
-    // CI/CD metadata
-    branch: process.env.GITHUB_REF,
-    commit: process.env.GITHUB_SHA,
-    author: process.env.GITHUB_ACTOR,
-    buildNumber: process.env.GITHUB_RUN_NUMBER,
-    
-    // Runtime info
-    nodeVersion: process.version,
-    playwrightVersion: require('@playwright/test/package.json').version,
-    
-    // Custom metadata
-    environment: process.env.TEST_ENV || 'local',
-    triggeredBy: process.env.TRIGGER_TYPE || 'manual',
-  })
-})
+// reporter.ts
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [/* ... */],
+      environmentEnricher: () => ({
+        // CI/CD metadata
+        branch: process.env.GITHUB_REF,
+        commit: process.env.GITHUB_SHA,
+        author: process.env.GITHUB_ACTOR,
+        buildNumber: process.env.GITHUB_RUN_NUMBER,
+        
+        // Runtime info
+        nodeVersion: process.version,
+        
+        // Custom metadata
+        environment: process.env.TEST_ENV || 'local',
+        triggeredBy: process.env.TRIGGER_TYPE || 'manual',
+      })
+    });
+  }
+}
 ```
 
 ## Environment Variables
@@ -221,7 +246,7 @@ export default defineConfig({
   ],
   reporter: [
     ['list'],
-    [new CoreReporter({ adapters: [/* ... */] })]
+    ['./reporter.ts'],
   ],
 });
 ```
@@ -275,12 +300,17 @@ If a test fails and retries, it counts as 1 test but 2+ executions.
 Even in CI, include `FilesystemAdapter` for debugging:
 
 ```typescript
-new CoreReporter({
-  adapters: [
-    new FilesystemAdapter({ outputDir: './test-results' }),
-    // ... other adapters for CI
-  ]
-})
+// reporter.ts
+class CustomReporter extends CoreReporter {
+  constructor() {
+    super({
+      adapters: [
+        new FilesystemAdapter({ outputDir: './test-results' }),
+        // ... other adapters for CI
+      ]
+    });
+  }
+}
 ```
 
 ### 2. Use Environment Enrichment
