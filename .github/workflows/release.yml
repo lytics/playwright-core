@@ -37,9 +37,12 @@ jobs:
           cache: 'pnpm'
           registry-url: 'https://registry.npmjs.org'
 
-      # Ensure npm 11.5.1+ for trusted publishing support
+      # Ensure npm 11.5.1+ for trusted publishing support.
+      # Pinned to the 11.x line: npm 12 throws on unknown CLI flags (pnpm 8
+      # forwards changesets' --no-git-checks to `npm publish`) and makes
+      # `npm view --json` return an array, which changesets 2.x cannot read.
       - name: Update npm
-        run: npm install -g npm@latest
+        run: npm install -g npm@11
 
       # Explicitly configure @lytics scope to use npm registry (not GitHub Packages)
       - name: Configure npm registry
