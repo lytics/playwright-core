@@ -5,13 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "next lint"
+    "start": "next start"
   },
   "dependencies": {
-    "next": "^15.5.31",
-    "nextra": "^4.6.0",
-    "nextra-theme-docs": "^4.6.0",
+    "next": "^16.5.2",
+    "nextra": "^4.6.1",
+    "nextra-theme-docs": "^4.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
@@ -23,6 +22,13 @@
   "overrides": {
     "postcss": "^8.5.35",
     "minimatch": "^11.0.13",
-    "katex": "^0.19.1"
+    "katex": "^0.19.1",
+    "hast-util-from-html": {
+      "parse5": "^8.1.1"
+    },
+    "hast-util-raw": {
+      "parse5": "^8.1.1"
+    },
+    "zod": "~4.1.13"
   }
 }
